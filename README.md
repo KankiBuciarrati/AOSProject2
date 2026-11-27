@@ -15,7 +15,7 @@ Après installation éditable (`python -m pip install -e .`), la commande `deadl
 ## Organisation
 
 - `src/deadlock_simulator/domain/` : modèles de processus, ressources, événements et exceptions.
-- `src/deadlock_simulator/core/` : gestion des ressources, construction du graphe d’attente, détection DFS, prévention et récupération.
+- `src/deadlock_simulator/core/` : gestion des ressources, construction du graphe d’attente, détection DFS, prévention, récupération et vérification d’état sûr du banquier.
 - `src/deadlock_simulator/concurrency/` : `SimulationRunner`, workers et thread détecteur.
 - `src/deadlock_simulator/scenarios/` : scénarios `safe`, `deadlock`, `philosophers`, `prevention` et `errors`.
 - `tests/` : tests unitaires et d’intégration du gestionnaire, du graphe, du détecteur, du runner et des scénarios.
@@ -44,7 +44,7 @@ python -m src.deadlock_simulator --scenario prevention
 
 Les autres scénarios sont `philosophers` et `errors`. Les options `--timeout`, `--check-interval` et `--log-file` règlent le délai des demandes, la fréquence de détection et le chemin du journal.
 
-Le tableau de bord web se lance avec `python -m deadlock_simulator.web_gui` après l’installation éditable (ou `python -m src.deadlock_simulator.web_gui` depuis la racine). Il s’ouvre dans le navigateur sur `http://127.0.0.1:8765`; le serveur est limité à la machine locale et ne requiert aucune dépendance externe. Une interface Tkinter reste disponible avec `python -m deadlock_simulator.gui`.
+Le tableau de bord web se lance avec `python -m deadlock_simulator.web_gui` après l’installation éditable (ou `python -m src.deadlock_simulator.web_gui` depuis la racine). Il s’ouvre dans le navigateur sur `http://127.0.0.1:8765`; le serveur est limité à la machine locale et ne requiert aucune dépendance externe. Il présente le graphe d’allocation RAG, les conditions de Coffman et une démonstration de l’algorithme du banquier sur des demandes sûres et non sûres. Une interface Tkinter reste disponible avec `python -m deadlock_simulator.gui`.
 
 ## Tests et expériences
 

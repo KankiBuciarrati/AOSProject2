@@ -33,8 +33,16 @@ class WebDashboardTests(unittest.TestCase):
             page = response.read().decode("utf-8")
         with urlopen(self.base_url + "/api/state") as response:
             state = json.load(response)
+        with urlopen(self.base_url + "/api/banker-demo") as response:
+            banker = json.load(response)
 
-        self.assertIn("Graphe des dépendances", page)
+        self.assertIn("Graphe d’allocation des ressources · RAG", page)
+        self.assertIn("Ressource → processus : allouée", page)
+        self.assertIn("Processus → ressource : demande", page)
+        self.assertIn("Conditions de Coffman", page)
+        self.assertEqual(len(banker["examples"]), 2)
+        self.assertTrue(banker["examples"][0]["accepted"])
+        self.assertFalse(banker["examples"][1]["accepted"])
         self.assertEqual(state["processes"], [])
         self.assertFalse(state["running"])
 

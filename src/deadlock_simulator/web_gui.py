@@ -12,6 +12,7 @@ import time
 import webbrowser
 
 from .core.resource_manager import ResourceManager
+from .core.banker import banker_demo
 from .logging_config import configure_logging
 from .scenarios import SCENARIOS
 
@@ -101,6 +102,7 @@ class DashboardState:
                 "running": running, "scenario": scenario, "results": results,
                 "processes": [], "resources": [], "allocations": [], "waits": [],
                 "deadlocks": 0, "detection_ms": 0.0, "recovery_ms": 0.0,
+                "total_order_prevention": False,
                 "event_id": sequence,
             }
         if not manager.lock.acquire(blocking=False):
@@ -130,6 +132,7 @@ class DashboardState:
                 "processes": processes, "resources": resources, "allocations": allocations,
                 "waits": waits, "deadlocks": manager.deadlocks_detected,
                 "detection_ms": manager.last_detection_ms, "recovery_ms": manager.last_recovery_ms,
+                "total_order_prevention": manager.enforce_total_order,
                 "event_id": sequence,
             }
         finally:
@@ -169,6 +172,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path == "/api/state":
             self._json(STATE.snapshot())
+            return
+        if self.path == "/api/banker-demo":
+            self._json(banker_demo())
             return
         if self.path.startswith("/api/logs"):
             from urllib.parse import parse_qs, urlparse
