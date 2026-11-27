@@ -1,11 +1,13 @@
 import threading
 import time
 import unittest
+from collections import deque
 
-from src.deadlock_simulator.concurrency.runner import SimulationRunner, WorkerSpec
-from src.deadlock_simulator.core.detector import detect_cycle
-from src.deadlock_simulator.core.resource_manager import ResourceManager
-from src.deadlock_simulator.domain.models import OrderViolationError, ResourceNotFoundError
+from deadlock_simulator.concurrency.runner import SimulationRunner, WorkerSpec
+from deadlock_simulator.core.detector import detect_cycle
+from deadlock_simulator.core.recovery import verify_release
+from deadlock_simulator.core.resource_manager import ResourceManager
+from deadlock_simulator.domain.models import OrderViolationError, ResourceNotFoundError
 
 
 class TestDeadlockSimulator(unittest.TestCase):
@@ -63,6 +65,43 @@ class TestDeadlockSimulator(unittest.TestCase):
         self.assertIn(4, runner.results.values())
         self.assertIn(0, runner.results.values())
         self.assertEqual(rm.available, {"R1": 1, "R2": 1})
+        self.assertEqual(rm.allocations, {})
+        self.assertEqual(sum(event.action == "abort" for event in rm.events), 1)
+        self.assertEqual(len(rm.aborted), 1)
+        victim = next(iter(rm.aborted))
+        self.assertTrue(verify_release(victim, rm.allocations))
+        self.assertIsNone(rm.detect_and_recover())
+        self.assertEqual(rm.deadlocks_detected, 1)
+
+    def test_multi_instance_detection_avoids_false_cycle_and_recovers_true_deadlock(self) -> None:
+        safe_rm = ResourceManager({"R1": 2, "R2": 2})
+        for pid in ("P1", "P2", "P3", "P4"):
+            safe_rm.register_process(pid)
+        safe_rm.allocations = {
+            "P1": {"R1": 1},
+            "P2": {"R2": 1},
+            "P3": {"R1": 1},
+            "P4": {"R2": 1},
+        }
+        safe_rm.available = {"R1": 0, "R2": 0}
+        safe_rm.wait_queues = {"R1": deque(["P2"]), "R2": deque(["P1"])}
+
+        self.assertIsNone(safe_rm.detect_and_recover())
+        self.assertEqual(safe_rm.deadlocks_detected, 0)
+
+        deadlocked_rm = ResourceManager({"R1": 2, "R2": 2})
+        deadlocked_rm.register_process("P1")
+        deadlocked_rm.register_process("P2")
+        deadlocked_rm.allocations = {"P1": {"R1": 2}, "P2": {"R2": 2}}
+        deadlocked_rm.available = {"R1": 0, "R2": 0}
+        deadlocked_rm.wait_queues = {"R1": deque(["P2"]), "R2": deque(["P1"])}
+
+        blocked = deadlocked_rm.detect_and_recover()
+
+        self.assertEqual(blocked, ["P1", "P2"])
+        self.assertEqual(len(deadlocked_rm.aborted), 1)
+        self.assertIsNone(deadlocked_rm.detect_and_recover())
+        self.assertEqual(deadlocked_rm.deadlocks_detected, 1)
 
     def test_total_order_enforcement_and_prevention(self) -> None:
         rm = ResourceManager({"R1": 1, "R2": 1}, enforce_total_order=True)

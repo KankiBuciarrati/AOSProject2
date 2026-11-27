@@ -1,97 +1,108 @@
-"""Tests des erreurs et de l'arrêt coopératif du runner concurrent."""
+"""Tests du runner de threads, des erreurs et de l'arrêt coopératif."""
 
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
-from deadlock_simulator.concurrency.runner import run_scenario_concurrently
+from deadlock_simulator.concurrency.runner import SimulationRunner, WorkerSpec
+from deadlock_simulator.core.recovery import verify_release
 from deadlock_simulator.core.resource_manager import ResourceManager
-from deadlock_simulator.domain.models import Process, ProcessState, Resource
 
 
 class RunnerTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.manager = ResourceManager(
-            resources=[Resource("R1", "Ressource 1")],
-            processes=[Process("P1", "Processus 1"), Process("P2", "Processus 2")],
-        )
+    def test_invalid_resource_is_recorded_as_worker_error(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        runner = SimulationRunner(manager, use_detector=False)
 
-    def assert_resources_released(self) -> None:
-        self.assertIsNone(self.manager.owner_of("R1"))
-        self.assertEqual(self.manager.processes["P1"].held_resources, set())
+        code = runner.run([WorkerSpec("P1", ["R_missing"], hold_delay=0, work_delay=0)])
 
-    def test_normal_completion_terminates_process_and_releases_resource(self) -> None:
-        def activity(manager: ResourceManager, stop: threading.Event) -> None:
-            self.assertTrue(manager.request("P1", "R1"))
+        self.assertEqual(code, 0)
+        self.assertEqual(runner.results, {"P1": 2})
+        self.assertTrue(verify_release("P1", manager.allocations))
 
-        run_scenario_concurrently(self.manager, {"P1": activity})
+    def test_worker_spec_rejects_invalid_delay_and_timeout(self) -> None:
+        with self.assertRaises(ValueError):
+            WorkerSpec("P1", ["R1"], hold_delay=-0.1)
+        with self.assertRaises(ValueError):
+            WorkerSpec("P1", ["R1"], timeout=float("nan"))
 
-        self.assert_resources_released()
-        self.assertEqual(self.manager.processes["P1"].state, ProcessState.TERMINATED)
+    def test_unexpected_worker_error_is_reported(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        runner = SimulationRunner(manager, use_detector=False)
+        with patch.object(manager, "request", side_effect=OSError("simulated worker failure")):
+            result = runner.run([WorkerSpec("P1", ["R1"], hold_delay=0, work_delay=0)])
 
-    def test_activity_error_stops_workers_and_releases_resources(self) -> None:
-        def failing(manager: ResourceManager, stop: threading.Event) -> None:
-            manager.request("P1", "R1")
-            raise ValueError("erreur de simulation")
+        self.assertEqual(result, 1)
+        self.assertEqual(runner.results, {"P1": 1})
+        self.assertTrue(verify_release("P1", manager.allocations))
 
-        def cooperative(manager: ResourceManager, stop: threading.Event) -> None:
-            stop.wait(2.0)
+    def test_wait_timeout_is_recorded_for_worker(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        runner = SimulationRunner(manager, use_detector=False)
+        code = runner.run([
+            WorkerSpec("P1", ["R1"], hold_delay=0.1, work_delay=0, timeout=1),
+            WorkerSpec("P2", ["R1"], hold_delay=0, work_delay=0, timeout=0.02),
+        ])
 
-        with self.assertRaisesRegex(RuntimeError, "L'activité P1 a échoué") as caught:
-            run_scenario_concurrently(self.manager, {"P1": failing, "P2": cooperative})
+        self.assertEqual(code, 0)
+        self.assertEqual(sorted(runner.results.values()), [0, 3])
+        self.assertFalse(manager.wait_queues["R1"])
+        self.assertEqual(manager.available["R1"], 1)
 
-        self.assertIsInstance(caught.exception.__cause__, ValueError)
-        self.assert_resources_released()
-        self.assertEqual(self.manager.processes["P2"].state, ProcessState.TERMINATED)
-
-    def test_timeout_requests_stop_and_releases_resources(self) -> None:
-        def cooperative(manager: ResourceManager, stop: threading.Event) -> None:
-            manager.request("P1", "R1")
-            stop.wait(2.0)
-
-        with self.assertRaisesRegex(TimeoutError, "arrêt coopératif effectué"):
-            run_scenario_concurrently(self.manager, {"P1": cooperative}, timeout=0.03)
-
-        self.assert_resources_released()
-        self.assertEqual(self.manager.processes["P1"].state, ProcessState.TERMINATED)
-
-    def test_keyboard_interrupt_requests_stop_and_releases_resources(self) -> None:
-        def cooperative(manager: ResourceManager, stop: threading.Event) -> None:
-            manager.request("P1", "R1")
-            stop.wait(2.0)
-
-        with patch("deadlock_simulator.concurrency.runner.time.sleep", side_effect=KeyboardInterrupt):
-            with self.assertRaises(KeyboardInterrupt):
-                run_scenario_concurrently(self.manager, {"P1": cooperative})
-
-        self.assert_resources_released()
-        self.assertEqual(self.manager.processes["P1"].state, ProcessState.TERMINATED)
-
-    def test_thread_start_failure_stops_started_worker_and_terminates_unstarted(self) -> None:
+    def test_worker_thread_start_failure_stops_and_joins_started_workers(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        runner = SimulationRunner(manager, use_detector=False)
         real_start = threading.Thread.start
-        start_count = 0
 
-        def start_with_failure(thread: threading.Thread, *args: object, **kwargs: object) -> None:
-            nonlocal start_count
-            start_count += 1
-            if start_count == 2:
-                raise RuntimeError("échec de démarrage simulé")
+        def fail_second_worker(thread: threading.Thread, *args: object, **kwargs: object) -> None:
+            if thread.name == "P2":
+                raise RuntimeError("simulated thread start failure")
             real_start(thread, *args, **kwargs)
 
-        def cooperative(manager: ResourceManager, stop: threading.Event) -> None:
-            manager.request("P1", "R1")
-            stop.wait(2.0)
+        with patch.object(threading.Thread, "start", fail_second_worker):
+            result = runner.run([
+                WorkerSpec("P1", ["R1"], hold_delay=10, work_delay=0),
+                WorkerSpec("P2", [], hold_delay=0, work_delay=0),
+            ])
 
-        with patch.object(threading.Thread, "start", start_with_failure):
-            with self.assertRaisesRegex(RuntimeError, "Impossible de créer/démarrer"):
-                run_scenario_concurrently(
-                    self.manager,
-                    {"P1": cooperative, "P2": lambda manager, stop: None},
-                )
+        self.assertEqual(result, 1)
+        self.assertEqual(manager.available, {"R1": 1})
+        self.assertEqual(manager.allocations, {})
+        self.assertEqual(runner.results.get("P1"), 130)
 
-        self.assert_resources_released()
-        self.assertEqual(self.manager.processes["P1"].state, ProcessState.TERMINATED)
-        self.assertEqual(self.manager.processes["P2"].state, ProcessState.TERMINATED)
+    def test_detector_thread_start_failure_returns_error(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        runner = SimulationRunner(manager, use_detector=True)
+        with patch.object(threading.Thread, "start", side_effect=RuntimeError("simulated start failure")):
+            result = runner.run([WorkerSpec("P1", [], hold_delay=0, work_delay=0)])
+
+        self.assertEqual(result, 1)
+        self.assertEqual(runner.results, {})
+
+    def test_keyboard_interrupt_requests_shutdown_and_waits_for_cleanup(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        runner = SimulationRunner(manager, use_detector=False)
+        real_join = threading.Thread.join
+        interrupted = False
+
+        def interrupt_main_join(thread: threading.Thread, *args: object, **kwargs: object) -> None:
+            nonlocal interrupted
+            if thread.name == "P1" and threading.current_thread() is threading.main_thread() and not interrupted:
+                deadline = time.monotonic() + 1.0
+                while not manager.allocations.get("P1") and time.monotonic() < deadline:
+                    time.sleep(0.005)
+                interrupted = True
+                raise KeyboardInterrupt
+            real_join(thread, *args, **kwargs)
+
+        with patch.object(threading.Thread, "join", interrupt_main_join):
+            result = runner.run([WorkerSpec("P1", ["R1"], hold_delay=10, work_delay=0)])
+
+        self.assertEqual(result, 130)
+        self.assertEqual(runner.results, {"P1": 130})
+        self.assertEqual(manager.available, {"R1": 1})
+        self.assertEqual(manager.allocations, {})
 
 
 if __name__ == "__main__":

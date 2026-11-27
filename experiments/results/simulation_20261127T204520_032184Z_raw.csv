@@ -1,0 +1,6 @@
+run_id,nb_processus,temps_detection_dfs_ms,temps_recuperation_ms,temps_total_simulation_s,nb_interblocages_detectes,victimes_sacrifiees,processus_termines_succes
+simulation_20261127T204520_032184Z,2,0.0111,0.5864,0.983,1,1,1
+simulation_20261127T204520_032184Z,5,0.0126,0.6408,2.527,1,1,4
+simulation_20261127T204520_032184Z,10,0.0096,1.1043,5.088,1,1,9
+simulation_20261127T204520_032184Z,15,0.0209,1.5490,7.671,1,1,14
+simulation_20261127T204520_032184Z,20,0.0220,2.2062,10.246,1,1,19

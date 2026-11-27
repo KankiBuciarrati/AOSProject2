@@ -18,7 +18,7 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from deadlock_simulator.core.detector import find_cycles  # noqa: E402
+from deadlock_simulator.core.detector import detect_cycle  # noqa: E402
 
 
 def make_chain_graph(size: int, with_cycle: bool) -> dict[str, set[str]]:
@@ -72,16 +72,17 @@ def run_benchmark(
             edge_count = sum(len(neighbors) for neighbors in graph.values())
             for repetition in range(1, config["repetitions"] + 1):
                 started_ns = time.perf_counter_ns()
-                cycles = find_cycles(graph)
+                cycle, _ = detect_cycle(graph)
                 elapsed_ns = time.perf_counter_ns() - started_ns
+                cycles_detected = int(cycle is not None)
                 expected_cycles = int(with_cycle)
-                if len(cycles) != expected_cycles:
+                if cycles_detected != expected_cycles:
                     raise RuntimeError(
                         f"Résultat inattendu pour {scenario}, taille {size}: "
-                        f"{len(cycles)} cycle(s), {expected_cycles} attendu(s)"
+                        f"{cycles_detected} cycle(s), {expected_cycles} attendu(s)"
                     )
                 grouped[(scenario, size)].append(elapsed_ns)
-                detected_counts[(scenario, size)].append(len(cycles))
+                detected_counts[(scenario, size)].append(cycles_detected)
                 raw_rows.append(
                     {
                         "run_id": run_id,
@@ -94,7 +95,7 @@ def run_benchmark(
                         "graph_size_edges": edge_count,
                         "repetition": repetition,
                         "elapsed_ns": elapsed_ns,
-                        "cycles_detected": len(cycles),
+                        "cycles_detected": cycles_detected,
                         **environment,
                     }
                 )

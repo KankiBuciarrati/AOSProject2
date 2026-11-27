@@ -1,56 +1,55 @@
-"""Tests unitaires des demandes, allocations et libérations de ressources."""
+"""Tests du gestionnaire de ressources et de ses invariants."""
 
 import unittest
 
 from deadlock_simulator.core.resource_manager import ResourceManager
-from deadlock_simulator.domain.models import Process, ProcessState, Resource
+from deadlock_simulator.domain.models import Resource, ResourceNotFoundError
 
 
 class ResourceManagerTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.manager = ResourceManager(
-            resources=[Resource("R1", "Ressource 1"), Resource("R2", "Ressource 2")],
-            processes=[Process("P1", "Processus 1"), Process("P2", "Processus 2")],
-        )
+    def test_capacity_and_release_are_preserved(self) -> None:
+        manager = ResourceManager({"R1": 2})
+        manager.request("P1", "R1")
+        manager.request("P2", "R1")
 
-    def test_free_resource_is_allocated_to_requesting_process(self) -> None:
-        acquired = self.manager.request("P1", "R1")
+        self.assertEqual(manager.available["R1"], 0)
+        manager.release("P1", "R1")
+        manager.release("P2", "R1")
+        self.assertEqual(manager.available["R1"], manager.capacity["R1"])
 
-        self.assertTrue(acquired)
-        self.assertEqual(self.manager.owner_of("R1"), "P1")
-        self.assertIn("R1", self.manager.processes["P1"].held_resources)
-        self.assertEqual(self.manager.processes["P1"].state, ProcessState.RUNNING)
-        self.assertNotIn("R1", self.manager.processes["P2"].held_resources)
+    def test_unknown_resource_is_reported(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        with self.assertRaises(ResourceNotFoundError):
+            manager.request("P1", "missing")
 
-    def test_occupied_resource_puts_other_process_in_waiting_state(self) -> None:
-        self.manager.request("P1", "R1")
+    def test_invalid_timeout_and_double_release_are_rejected(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        with self.assertRaises(ValueError):
+            manager.request("P1", "R1", timeout=0)
+        with self.assertRaises(ValueError):
+            manager.release("P1", "R1")
 
-        acquired = self.manager.request("P2", "R1")
+    def test_non_finite_timeout_is_rejected(self) -> None:
+        manager = ResourceManager({"R1": 1})
+        for timeout in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(timeout=timeout), self.assertRaises(ValueError):
+                manager.request("P1", "R1", timeout=timeout)
 
-        self.assertFalse(acquired)
-        self.assertEqual(self.manager.owner_of("R1"), "P1")
-        self.assertIn("R1", self.manager.processes["P1"].held_resources)
-        self.assertNotIn("R1", self.manager.processes["P2"].held_resources)
-        self.assertEqual(self.manager.processes["P2"].waiting_for, "R1")
-        self.assertEqual(self.manager.processes["P2"].state, ProcessState.WAITING)
+    def test_capacity_must_be_a_positive_integer(self) -> None:
+        for capacity in (0, -1, 1.5, True):
+            with self.subTest(capacity=capacity), self.assertRaises(ValueError):
+                ResourceManager({"R1": capacity})
+        with self.assertRaises(ValueError):
+            Resource("R1", capacity=1.5)
 
-    def test_release_all_frees_every_owned_resource(self) -> None:
-        self.manager.request("P1", "R1")
-        self.manager.request("P1", "R2")
+    def test_duplicate_resource_ids_and_process_registration_are_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "unique"):
+            ResourceManager([Resource("R1"), Resource("R1")])
 
-        self.manager.release_all("P1")
-
-        self.assertIsNone(self.manager.owner_of("R1"))
-        self.assertIsNone(self.manager.owner_of("R2"))
-        self.assertEqual(self.manager.processes["P1"].held_resources, set())
-
-    def test_unknown_process_id_raises_clear_error(self) -> None:
-        with self.assertRaisesRegex(ValueError, "Processus inconnu: PX"):
-            self.manager.request("PX", "R1")
-
-    def test_unknown_resource_id_raises_clear_error(self) -> None:
-        with self.assertRaisesRegex(ValueError, "Ressource inconnue: RX"):
-            self.manager.request("P1", "RX")
+        manager = ResourceManager({"R1": 1})
+        manager.register_process("P1")
+        with self.assertRaisesRegex(ValueError, "already registered"):
+            manager.register_process("P1")
 
 
 if __name__ == "__main__":

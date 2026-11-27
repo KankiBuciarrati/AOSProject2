@@ -28,7 +28,11 @@ class Resource:
     capacity: int = 1
 
     def __post_init__(self) -> None:
-        if self.capacity < 1:
+        if (
+            isinstance(self.capacity, bool)
+            or not isinstance(self.capacity, int)
+            or self.capacity < 1
+        ):
             raise ValueError(f"Resource '{self.res_id}' capacity must be >= 1, got {self.capacity}.")
 
 

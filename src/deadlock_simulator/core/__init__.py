@@ -1,4 +1,4 @@
-from .detector import detect_cycle
+from .detector import detect_cycle, find_deadlocked_processes
 from .prevention import TotalOrderPolicy
 from .recovery import select_victim, verify_release
 from .resource_manager import ResourceManager
@@ -9,6 +9,7 @@ __all__ = [
     "TotalOrderPolicy",
     "build_wait_for_graph",
     "detect_cycle",
+    "find_deadlocked_processes",
     "select_victim",
     "verify_release",
 ]

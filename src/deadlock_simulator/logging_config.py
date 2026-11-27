@@ -11,7 +11,9 @@ LOG_FORMAT = "%(asctime)s | %(levelname)-8s | PID:%(process)d | Thread:%(thread)
 def configure_logging(log_path: str | Path = "logs/simulation.log", level: int = logging.INFO) -> logging.Logger:
     logger = logging.getLogger("deadlock_simulator")
     logger.setLevel(level)
-    logger.handlers.clear()
+    for handler in logger.handlers[:]:
+        logger.removeHandler(handler)
+        handler.close()
     logger.propagate = False
 
     formatter = logging.Formatter(LOG_FORMAT)

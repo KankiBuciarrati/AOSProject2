@@ -1,0 +1,17 @@
+{
+  "process_counts": [
+    2,
+    5,
+    10,
+    15,
+    20
+  ],
+  "hold_delay_s": 0.4,
+  "work_delay_s": 0.1,
+  "check_interval_s": 0.15,
+  "timeout_s": 15.0,
+  "run_id": "simulation_20261127T204520_032184Z",
+  "timestamp_utc": "2026-11-27T20:45:20.032798+00:00",
+  "python_version": "3.13.5",
+  "platform": "Windows-11-10.0.26200-SP0"
+}
