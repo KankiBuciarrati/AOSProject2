@@ -15,7 +15,7 @@ Depuis la racine du dépôt :
 python -m src.deadlock_simulator --scenario deadlock
 ```
 
-Scénarios disponibles : `safe`, `deadlock`, `philosophers`, `prevention` et `errors`. Les options `--timeout`, `--check-interval` et `--log-file` règlent le délai des demandes, la fréquence du détecteur et le fichier journal.
+Scénarios disponibles : `safe`, `deadlock`, `philosophers`, `prevention`, `errors` et `multi_instance`. Ce dernier illustre un cycle apparent qui se résout grâce aux instances restantes, puis un véritable interblocage multi-instance avec récupération. Les options `--timeout`, `--check-interval` et `--log-file` règlent le délai des demandes, la fréquence du détecteur et le fichier journal.
 
 Le tableau de bord du simulateur se lance séparément :
 

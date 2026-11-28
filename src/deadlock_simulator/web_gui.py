@@ -102,6 +102,7 @@ class DashboardState:
                 "running": running, "scenario": scenario, "results": results,
                 "processes": [], "resources": [], "allocations": [], "waits": [],
                 "deadlocks": 0, "detection_ms": 0.0, "recovery_ms": 0.0,
+                "deadlock_graph": None,
                 "total_order_prevention": False,
                 "event_id": sequence,
             }
@@ -131,6 +132,7 @@ class DashboardState:
                 "running": running, "scenario": scenario, "results": results,
                 "processes": processes, "resources": resources, "allocations": allocations,
                 "waits": waits, "deadlocks": manager.deadlocks_detected,
+                "deadlock_graph": manager.last_deadlock_snapshot,
                 "detection_ms": manager.last_detection_ms, "recovery_ms": manager.last_recovery_ms,
                 "total_order_prevention": manager.enforce_total_order,
                 "event_id": sequence,
@@ -156,6 +158,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         body = json.dumps(value, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -206,6 +209,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -218,8 +222,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/scenario":
             scenario = data.get("scenario")
+            if isinstance(scenario, str):
+                scenario = scenario.strip().lower().replace("-", "_").replace(" ", "_")
             if not isinstance(scenario, str) or scenario not in SCENARIOS:
-                self._json({"error": "Scénario inconnu."}, 400)
+                requested = repr(data.get("scenario"))
+                available = ", ".join(sorted(SCENARIOS))
+                self._json({
+                    "error": f"Scénario inconnu ({requested}). Disponibles : {available}.",
+                }, 400)
                 return
             if not STATE.start(scenario):
                 self._json({"error": "Une simulation est déjà en cours."}, 409)
@@ -241,16 +251,27 @@ def main() -> None:
     server = ThreadingHTTPServer(("127.0.0.1", 8765), DashboardHandler)
     url = "http://127.0.0.1:8765"
     print(f"Deadlock Lab est disponible sur {url} (Ctrl+C pour arrêter).")
+    # Serve requests before asking Windows to open a browser. webbrowser.open()
+    # can wait on browser startup; doing it first leaves the bound port hanging
+    # without an active request loop and the page eventually times out.
+    server_thread = threading.Thread(
+        target=server.serve_forever,
+        name="WebDashboardServer",
+        daemon=True,
+    )
+    server_thread.start()
     try:
         webbrowser.open(url)
     except Exception:
         pass
     try:
-        server.serve_forever()
+        server_thread.join()
     except KeyboardInterrupt:
         print("\nArrêt du serveur web.")
     finally:
         STATE.stop()
+        server.shutdown()
+        server_thread.join(timeout=2.0)
         server.server_close()
 
 

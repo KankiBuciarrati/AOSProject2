@@ -70,6 +70,7 @@ class ResourceManager:
         self.deadlocks_detected = 0
         self.last_detection_ms = 0.0
         self.last_recovery_ms = 0.0
+        self.last_deadlock_snapshot: dict[str, object] | None = None
         self._recovery_started_at: dict[str, float] = {}
 
     def register_process(self, pid: str) -> None:
@@ -210,6 +211,29 @@ class ResourceManager:
             victim = select_victim(deadlocked, self.allocations)
             self.aborted.add(victim)
             self._recovery_started_at[victim] = time.perf_counter()
+            # Preserve the exact graph that caused this recovery. The dashboard
+            # polls more slowly than the detector, so it may never observe the
+            # short-lived waiting state directly.
+            self.last_deadlock_snapshot = {
+                "processes": [
+                    {"id": pid, "state": process.state.value, "exit_code": process.exit_code,
+                     "aborted": pid in self.aborted}
+                    for pid, process in sorted(self.processes.items())
+                ],
+                "resources": [
+                    {"id": rid, "capacity": self.capacity[rid], "available": available}
+                    for rid, available in sorted(self.available.items())
+                ],
+                "allocations": [
+                    {"process": pid, "resource": rid, "count": count}
+                    for pid, holdings in self.allocations.items()
+                    for rid, count in holdings.items()
+                ],
+                "waits": [
+                    {"resource": rid, "queue": list(queue)}
+                    for rid, queue in self.wait_queues.items() if queue
+                ],
+            }
             # Remove the victim from any wait queue immediately. The worker
             # still owns its allocated resources until its finally block runs,
             # but it must no longer participate as a waiter in later scans.
