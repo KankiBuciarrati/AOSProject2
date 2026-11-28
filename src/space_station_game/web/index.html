@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07121d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Panic at The Station !</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07121d;--panel:#0e1d2a;--panel2:#122536;--line:#203647;--text:#e9f3f4;--muted:#8ca5ad;--mint:#84f0d1;--blue:#73c9e8;--violet:#c4a5ff;--amber:#ffc77b;--red:#ff7e87;--green:#85e3a7}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 74% -20%,#17435a 0,transparent 42%),radial-gradient(ellipse at -12% 80%,#132a42 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.45 'Segoe UI',sans-serif}button{font:inherit;color:inherit}button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.shell{max-width:1480px;margin:auto;padding:24px clamp(16px,3vw,42px) 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #234052;padding-bottom:18px}.brand{display:flex;gap:12px;align-items:center}.mark{height:42px;width:42px;border-radius:14px;background:linear-gradient(140deg,#9ff4dc,#54b7d4);color:#06202a;display:grid;place-items:center;font-weight:900;letter-spacing:-.08em;box-shadow:0 8px 25px #54d8cf28}.brand b{display:block;font-size:13px;letter-spacing:.16em}.brand small,.eyebrow,.muted{color:var(--muted)}.brand small{font-size:11px}.top-right{display:flex;align-items:center;gap:14px}.signal{font:10px Consolas,monospace;color:#9db7bf;letter-spacing:.12em}.signal i{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 12px var(--green)}.reset{border:1px solid var(--line);background:#102332;border-radius:9px;padding:9px 12px;font-size:11px;cursor:pointer}.reset:hover{border-color:#4c7082;background:#183244}.mission{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:26px;align-items:end;padding:30px 0 22px}.eyebrow{font:10px Consolas,monospace;letter-spacing:.17em;text-transform:uppercase}.mission h1{font-size:clamp(28px,4.1vw,49px);letter-spacing:-.055em;line-height:1.05;margin:8px 0 10px}.mission h1 span{color:var(--mint)}.mission p{color:#9eb2ba;max-width:700px;margin:0;font-size:13px}.scorebox{background:linear-gradient(135deg,#132b3b,#0d1c29);border:1px solid #284253;border-radius:14px;padding:14px 16px}.scoreline{display:flex;justify-content:space-between;align-items:center;font:10px Consolas,monospace;color:#a4bac1}.scoreline strong{font-size:12px;color:var(--text)}.oxygen{height:8px;background:#263a45;border-radius:99px;margin:11px 0 8px;overflow:hidden}.oxygen span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#62d5c5,#a8f2c0);border-radius:99px;transition:width .3s,background .3s}.oxygen span.low{background:linear-gradient(90deg,#ff9e6b,#ff667d)}.score-sub{display:flex;justify-content:space-between;color:#748e98;font:10px Consolas,monospace}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:13px}.stat,.panel{background:linear-gradient(145deg,#102130f2,#0c1925f5);border:1px solid var(--line);border-radius:14px}.stat{padding:13px 15px}.stat label{font:9px Consolas,monospace;letter-spacing:.12em;color:#819ba4;text-transform:uppercase}.stat strong{display:block;font-size:22px;margin-top:3px;letter-spacing:-.04em}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:13px;align-items:start}.panel{overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.panel-head strong{font-size:12px}.panel-head small{display:block;color:#77919a;font-size:10px;margin-top:3px}.panel-body{padding:14px}.crew-list{display:grid;gap:11px}.crew{position:relative;background:#102130;border:1px solid #243c4c;border-radius:12px;padding:14px;overflow:hidden}.crew:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--crew-color)}.crew-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.identity{display:flex;gap:11px}.avatar{width:37px;height:37px;border-radius:12px;background:color-mix(in srgb,var(--crew-color) 16%,#102130);color:var(--crew-color);display:grid;place-items:center;font-weight:800;font-size:12px}.crew h2{font-size:13px;margin:0}.role{font-size:10px;color:#91a7b0;margin-top:2px}.badge{font:9px Consolas,monospace;letter-spacing:.07em;color:#b6c8cc;padding:5px 7px;border:1px solid #304652;border-radius:99px;white-space:nowrap}.badge.waiting{color:var(--amber);border-color:#765d39;background:#312719}.badge.complete{color:var(--green);border-color:#346b51;background:#142b23}.badge.ready_to_finish{color:var(--mint);border-color:#307263;background:#122b2b}.objective{font-size:11px;color:#d5e2e3;margin:12px 0 8px}.progress{display:flex;gap:5px;margin-bottom:12px}.step{height:4px;flex:1;border-radius:99px;background:#2a3b46}.step.done{background:var(--crew-color)}.crew-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px}.held{font-size:10px;color:#8ca2aa;min-height:24px}.held b{color:#c9d7da;font-weight:600}.action{border:1px solid #36746a;background:#173b3a;color:#abf3db;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.16s}.action:hover{background:#20534d;transform:translateY(-1px)}.action:disabled{opacity:.42;cursor:not-allowed;transform:none}.action.secondary{background:#172735;color:#c7d7dc;border-color:#344b57}.action.danger{background:#3a2328;color:#ffb1ae;border-color:#78404a}.resources{display:grid;gap:9px}.resource{background:#102130;border:1px solid #243c4c;border-radius:11px;padding:12px}.resource-top{display:flex;justify-content:space-between;align-items:center}.resource-top b{font-size:11px}.resource-top span{font:10px Consolas,monospace;color:var(--mint)}.resource .holder{font-size:10px;color:#879ea7;margin-top:7px}.resource .holder strong{color:#d5e1e3}.right-stack{display:grid;gap:13px}.feed{max-height:310px;overflow:auto;display:grid;gap:8px}.event{display:grid;grid-template-columns:56px minmax(0,1fr);gap:7px;font-size:10px;color:#a8bac0}.event time{font:9px Consolas,monospace;color:#63818d;padding-top:2px}.objective-box{padding:13px;background:#102130;border:1px solid #243c4c;border-radius:11px}.objective-box b{font-size:11px}.objective-box p{font-size:10px;line-height:1.55;color:#91a8b0;margin:6px 0 0}.hint{color:#748d97;font-size:10px;line-height:1.55;margin:10px 2px 0}.banner{display:none;margin:0 0 13px;padding:15px 17px;border:1px solid #855b3c;background:linear-gradient(110deg,#33251b,#211d22);border-radius:13px}.banner.show{display:block}.banner h2{font-size:14px;color:#ffd09a;margin:0 0 5px}.banner p{font-size:11px;color:#c7b3a0;margin:0 0 12px}.recovery-options{display:flex;gap:8px;flex-wrap:wrap}.end-card{display:none;margin:13px 0;padding:16px;border-radius:13px;border:1px solid #3c846d;background:linear-gradient(110deg,#14332c,#10242c)}.end-card.show{display:flex;justify-content:space-between;align-items:center;gap:16px}.end-card.lost{border-color:#85424b;background:linear-gradient(110deg,#351d25,#201b27)}.end-card h2{font-size:14px;margin:0 0 3px}.end-card p{font-size:10px;color:#9cb1b5;margin:0}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#1a2e3b;border:1px solid #3a5665;border-radius:10px;padding:10px 14px;font-size:11px;transition:.2s;z-index:3}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:850px){.mission{grid-template-columns:1fr}.scorebox{max-width:none}.layout{grid-template-columns:1fr}.right-stack{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.shell{padding:14px 12px 28px}.top{align-items:flex-start}.top-right{align-items:flex-end;flex-direction:column;gap:8px}.mission{padding:23px 0 15px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:18px}.layout{gap:10px}.right-stack{grid-template-columns:1fr}.crew-top{gap:6px}.badge{font-size:8px}.crew-bottom{align-items:flex-start;flex-direction:column}.action{width:100%}.end-card.show{align-items:flex-start;flex-direction:column}.end-card .action{width:100%}}
+  </style>
+  <style>
+    /* Flat orthographic game art: top-down rooms and character sprites. */
+    .station-map{filter:none}
+    .room{filter:none;stroke-width:3}
+    .hull-outer{stroke-width:10}
+    .room-detail{stroke-width:2;opacity:.8}
+    .room-wall{fill:#315362;stroke:#88b6c1;stroke-width:1.6}
+    .room-wall-dark{fill:#1b3543;stroke:#7796a0;stroke-width:1.5}
+    .bed-shell,.console-furnish{stroke-width:1.5}
+    .bed-pad{fill:#638a9a}
+    .crew-token,.resource-marker{filter:none}
+    .crew-token.waiting{animation:crew-alert .9s steps(2,end) infinite alternate}
+    .crew-detail{fill:none;stroke:#d6ffff;stroke-width:1.2;stroke-linecap:round}
+    .crew-shadow,.machine-shadow{opacity:.24}
+    .tank-back{fill:#225d67;stroke:#a0f0df;stroke-width:2}
+    .tank-front{fill:#4cb5ad;stroke:#c3fff0;stroke-width:2}
+    .console-side{fill:#433777;stroke:#cbbaff;stroke-width:2}
+    .console-face{fill:#7660bf;stroke:#e2d8ff;stroke-width:2}
+    .resource-marker.busy .tank-front{fill:#d38c48}
+    @keyframes crew-alert{to{opacity:.72}}
+    /* Illustrated station details for the 2D top-down map. */
+    .station-map{filter:drop-shadow(0 18px 22px #0008)}
+    .room{filter:url(#room-shadow)}
+    .deck-tile{fill:none;stroke:#2e5060;stroke-width:1;opacity:.42}
+    .room-wall{fill:#294555;stroke:#638394;stroke-width:1.3}
+    .room-wall-dark{fill:#162b39;stroke:#527082;stroke-width:1.2}
+    .furnish{stroke:#7093a0;stroke-width:1.2;stroke-linejoin:round}
+    .console-furnish{fill:#243f4c;stroke:#7896a0;stroke-width:1}
+    .bed-shell{fill:#284452;stroke:#718e99;stroke-width:1.2}
+    .bed-pad{fill:#7095a0;stroke:#9dbec2;stroke-width:1}
+    .bed-pillow{fill:#c3d9d6}
+    .plant-pot{fill:#374c4d;stroke:#89b6a4;stroke-width:1}
+    .plant-leaf{fill:#4f9b79;stroke:#9de0ae;stroke-width:.8}
+    .warning-lamp{fill:#ffbd68;filter:url(#soft-glow);animation:lamp 1.4s ease-in-out infinite alternate}
+    .module-label{font:8px Consolas,monospace;letter-spacing:1px;fill:#a8c2c7;paint-order:stroke;stroke:#0b1822;stroke-width:2px}
+    .crew-token{filter:drop-shadow(0 4px 3px #02080d99)}
+    .crew-suit{filter:brightness(1.18)}
+    .crew-token.waiting{animation:crew-alert .8s ease-in-out infinite alternate}
+    .resource-marker{filter:drop-shadow(0 5px 4px #0009)}
+    .resource-marker.busy .tank-gauge,.resource-marker.busy .console-light{animation:lamp .65s ease-in-out infinite alternate}
+    @keyframes lamp{to{opacity:.36}}
+    @keyframes crew-alert{to{filter:drop-shadow(0 0 7px #ffc77b)}}
+    @media(max-width:700px){.station-map{min-height:220px}}
+  </style>
+  <style>
+    .left-stack{display:grid;gap:13px;min-width:0}.map-wrap{position:relative;padding:10px;background:radial-gradient(ellipse at 50% 50%,#132d3d 0,transparent 68%),#08151f;overflow:hidden}.station-map{display:block;width:100%;height:auto;min-height:250px}.star{fill:#91bdc8;opacity:.5}.hull-outer{fill:#0a1722;stroke:#527384;stroke-width:8}.hull-inner{fill:#102433;stroke:#233f50;stroke-width:2}.solar-wing{fill:#122b3a;stroke:#365b6b;stroke-width:2}.solar-cell{fill:none;stroke:#284859;stroke-width:1}.corridor{fill:none;stroke:#1b3545;stroke-width:68;stroke-linecap:round;stroke-linejoin:round}.corridor-edge{fill:none;stroke:#527284;stroke-width:2;stroke-dasharray:3 9;opacity:.55}.room{fill:#102635;stroke:#477082;stroke-width:2}.room-life{fill:#102c36;stroke:#4ca2a1}.room-power{fill:#211f3a;stroke:#8167aa}.room-command{fill:#142a39;stroke:#6595a9}.room-hab{fill:#172b38;stroke:#456577}.room-airlock{fill:#162b36;stroke:#58778a}.room-title{font:700 13px 'Segoe UI',sans-serif;letter-spacing:1.5px;fill:#d7e7e8}.room-sub{font:10px Consolas,monospace;fill:#7895a1;letter-spacing:.7px}.room-detail{fill:none;stroke:#3a5969;stroke-width:1}.room-light{fill:#76d7ca;opacity:.7}.room-power-light{fill:#c49eff;opacity:.72}.window{fill:#3d7388;stroke:#6ba0ad;stroke-width:1}.hall-line{fill:none;stroke:#76919a;stroke-width:2;stroke-dasharray:2 13;opacity:.4}.station-tag{font:9px Consolas,monospace;letter-spacing:1.2px;fill:#708d99}.map-scale{font:9px Consolas,monospace;fill:#8aa1a8}.resource-ping{fill:#84f0d1;opacity:.1;animation:ping 2.3s ease-out infinite}.resource-marker.busy .resource-ping{fill:#ffc77b}.resource-body{fill:#173c43;stroke:#73d4bd;stroke-width:2}.resource-marker.busy .resource-body{fill:#3b3024;stroke:#ffc77b}.resource-icon{fill:#a7f1d9;font:800 15px Consolas,monospace;text-anchor:middle}.resource-marker.busy .resource-icon{fill:#ffd493}.resource-small{fill:#a7bdc2;font:8px Consolas,monospace;text-anchor:middle;letter-spacing:.7px}.resource-status{fill:#83e1ca;font:8px Consolas,monospace;text-anchor:middle}.resource-marker.busy .resource-status{fill:#ffc77b}.crew-route{fill:none;stroke-width:2.5;stroke-dasharray:7 6;opacity:.8;animation:route-dash 1s linear infinite}.crew-route.life{stroke:#73c9e8}.crew-route.power{stroke:#c4a5ff}.crew-route.waiting{stroke:#ffc77b;stroke-width:3}.crew-token{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.crew-token .halo{fill:#73c9e8;opacity:.14}.crew-token.power .halo{fill:#c4a5ff}.crew-token.waiting .halo{fill:#ffc77b;opacity:.24;animation:ping 1s ease-out infinite}.crew-token .body{fill:#173c50;stroke:#73c9e8;stroke-width:2.5}.crew-token.power .body{fill:#30264c;stroke:#c4a5ff}.crew-token.waiting .body{fill:#4a3823;stroke:#ffc77b}.crew-token .face{fill:#c9f3f4;font:800 11px 'Segoe UI',sans-serif;text-anchor:middle}.crew-token.power .face{fill:#eadbff}.crew-token.waiting .face{fill:#ffe1ad}.crew-label{fill:#d9e8e8;font:700 9px Consolas,monospace;text-anchor:middle;paint-order:stroke;stroke:#07121d;stroke-width:3px;stroke-linejoin:round}.crew-state{fill:#7fa0aa;font:8px Consolas,monospace;text-anchor:middle;paint-order:stroke;stroke:#07121d;stroke-width:3px}.map-legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 15px 13px;color:#819ba4;font:9px Consolas,monospace}.map-legend span{display:flex;align-items:center;gap:6px}.legend-dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}.legend-dot.power{background:var(--violet)}.legend-dot.resource{background:var(--mint)}.legend-line{width:17px;height:0;border-top:2px dashed var(--amber)}@keyframes ping{to{transform:scale(2.2);opacity:0}}@keyframes route-dash{to{stroke-dashoffset:-26}}.map-live{font:9px Consolas,monospace;color:#7d9ba4;letter-spacing:.1em}.map-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);margin-right:6px}
+    @media(max-width:560px){.station-map{min-height:180px}.map-wrap{padding:3px}.map-legend{gap:8px;font-size:8px}.room-title{font-size:16px}.room-sub{font-size:12px}.resource-small,.resource-status{font-size:10px}}
+  </style>
+  <style>
+    .crew-shadow,.machine-shadow{fill:#02080d;opacity:.72}.crew-pack{fill:#357488;stroke:#8de0e5;stroke-width:1.3}.crew-token.power .crew-pack{fill:#68529c;stroke:#d0b8ff}.crew-token.waiting .crew-pack{fill:#906128;stroke:#ffdf9b}.crew-suit{fill:#397d91;stroke:#a0eced;stroke-width:1.5}.crew-token.power .crew-suit{fill:#6855a0;stroke:#e1d2ff}.crew-token.waiting .crew-suit{fill:#90622e;stroke:#ffe1a9}.crew-arm,.crew-leg{fill:none;stroke:#a4e8e8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.crew-token.power .crew-arm,.crew-token.power .crew-leg{stroke:#e1d2ff}.crew-token.waiting .crew-arm,.crew-token.waiting .crew-leg{stroke:#ffe1a9}.crew-boot{fill:#bdd4d7;stroke:#d9f2ef;stroke-width:.8}.crew-helmet{fill:#b7e6e6;stroke:#e2fffb;stroke-width:1.5}.crew-token.power .crew-helmet{fill:#d6c9f2;stroke:#f1eaff}.crew-token.waiting .crew-helmet{fill:#f1d69d;stroke:#fff0ca}.crew-visor{fill:#174255;stroke:#5ad0df;stroke-width:1}.crew-token.power .crew-visor{fill:#28244b;stroke:#ad8cff}.crew-token.waiting .crew-visor{fill:#553d22;stroke:#ffcb72}.crew-glint{fill:none;stroke:#e3ffff;stroke-width:1.4;stroke-linecap:round}.tank-back{fill:#204750;stroke:#84c9cc;stroke-width:1.4}.tank-front{fill:#367887;stroke:#a6edf0;stroke-width:1.6}.resource-marker.busy .tank-front{fill:#886332;stroke:#ffd38c}.tank-highlight{fill:none;stroke:#c4f6ee;stroke-width:2;stroke-linecap:round;opacity:.7}.tank-valve{fill:#c6dddc;stroke:#eefcf3;stroke-width:.7}.resource-marker.busy .tank-valve{fill:#f4c86f;stroke:#ffe9b6}.tank-gauge{fill:#13313a;stroke:#a5f2db;stroke-width:1.5}.resource-marker.busy .tank-gauge{stroke:#ffcc74}.tank-pipe{fill:none;stroke:#8ed4ce;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.resource-marker.busy .tank-pipe{stroke:#ffc66e}.machine-shadow{opacity:.55}.console-side{fill:#29264c;stroke:#a791e8;stroke-width:1.5}.console-face{fill:#51458a;stroke:#d4c5ff;stroke-width:1.5}.console-screen{fill:#101a34;stroke:#81d6f4;stroke-width:1.2}.console-wave{fill:none;stroke:#82f0d1;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.resource-marker.busy .console-side{fill:#5a3828;stroke:#f3b966}.resource-marker.busy .console-face{fill:#926333;stroke:#ffe1a4}.resource-marker.busy .console-screen{fill:#472823;stroke:#ffba6b}.resource-marker.busy .console-wave{stroke:#ffdd98}.console-light{fill:#8bf2d0;filter:url(#soft-glow)}.resource-marker.busy .console-light{fill:#ffc66e}
+  </style>
+  <style>
+    /* Final overrides keep the whole scene strictly orthographic and 2D. */
+    .station-map{filter:none!important}
+    .room{filter:none!important}
+    .crew-token,.resource-marker{filter:none!important}
+    .crew-shadow,.machine-shadow{opacity:.2}
+    .room-wall,.room-wall-dark,.bed-shell,.bed-pad,.console-furnish{filter:none}
+    .warning-lamp{filter:none}
+    .crew-token.waiting{animation:crew-alert .9s steps(2,end) infinite alternate}
+    @keyframes crew-alert{to{opacity:.7}}
+  </style>
+  <style>
+    .side-scene{display:block;width:100%;height:auto;min-height:350px;border-radius:12px;overflow:hidden}
+    .side-room-title{font:800 15px 'Segoe UI',sans-serif;letter-spacing:1.3px;fill:#e1f3ef}
+    .side-room-sub{font:10px Consolas,monospace;letter-spacing:1px;fill:#86a9b4}
+    .side-status{font:9px Consolas,monospace;letter-spacing:2px;fill:#698a98}
+    .side-prop{fill:#304e5c;stroke:#81a9b5;stroke-width:2}
+    .crew-token{transition:transform .55s cubic-bezier(.2,.75,.25,1)}
+    .crew-shadow{fill:#07121a;opacity:.38}
+    .crew-suit{fill:#2686a0;stroke:#c0f7f1;stroke-width:1.7}
+    .crew-token.power .crew-suit{fill:#7057b0;stroke:#eee2ff}
+    .crew-token.waiting .crew-suit{fill:#ae7736;stroke:#fff0bd}
+    .crew-pack{fill:#21465a;stroke:#a7dce1;stroke-width:1.4}
+    .crew-token.power .crew-pack{fill:#43396c;stroke:#dac9ff}
+    .crew-arm,.crew-leg{fill:none;stroke:#d9f5ef;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+    .crew-token.power .crew-arm,.crew-token.power .crew-leg{stroke:#e8dcff}
+    .crew-boot{fill:#d5e7df;stroke:#f0fffc;stroke-width:1}
+    .crew-helmet{fill:#d3f0e9;stroke:#fff;stroke-width:1.5}
+    .crew-token.power .crew-helmet{fill:#e0d5fa}
+    .crew-visor{fill:#17384e;stroke:#60cee0;stroke-width:1.5}
+    .crew-token.power .crew-visor{fill:#33294d;stroke:#b9a0ff}
+    .resource-marker{transition:opacity .2s}
+    .resource-small{font-size:9px;font-weight:bold;paint-order:stroke;stroke:#102333;stroke-width:2px}
+    .resource-status{font-size:8px;paint-order:stroke;stroke:#102333;stroke-width:2px}
+    @media(max-width:700px){.side-scene{min-height:260px}.side-room-title{font-size:18px}.side-room-sub{font-size:12px}}
+  </style>
+  <style>
+    .astronaut-mark svg{width:30px;height:30px;display:block}
+    .brand b{font-size:12px;letter-spacing:.07em;white-space:nowrap}
+    .scenario-picker{display:grid;gap:3px;color:#7fa0aa;font:9px Consolas,monospace;letter-spacing:.12em}
+    .scenario-picker select{min-width:190px;max-width:260px;border:1px solid #345264;border-radius:9px;padding:9px 30px 9px 10px;color:#e2f1ef;background:#102332;font:600 11px 'Segoe UI',sans-serif;cursor:pointer}
+    .scenario-picker select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+    @media(max-width:700px){.top-right{flex-wrap:wrap;justify-content:flex-end}.scenario-picker select{min-width:150px;max-width:190px}}
+  </style>
+  <style>
+    .mission-meters{display:grid;gap:9px}
+    .hazardbox{display:none;background:linear-gradient(135deg,#201c30,#151c2c);border:1px solid #4d4665;border-radius:14px;padding:12px 16px}
+    .hazardbox.active{display:block}
+    .hazard-track{height:8px;background:#273443;border-radius:99px;margin:9px 0 7px;overflow:hidden}
+    .hazard-fill{display:block;height:100%;border-radius:99px;background:#e9a64f;transition:width .3s,background .3s}
+    .hazard-fill.down{background:linear-gradient(90deg,#70dfc1,#f2b05a)}
+    .hazard-fill.warning{background:linear-gradient(90deg,#f1ba60,#f27458)}
+    .hazard-fill.critical{background:#ff5369}
+    .crew-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+    .crew-actions .action{font-size:9px;padding:7px 9px}
+    @media(max-width:700px){.mission{grid-template-columns:1fr}.crew-actions{width:100%;justify-content:stretch}.crew-actions .action{flex:1}.mission-meters{grid-template-columns:1fr}}
+  </style>
+  <style>
+    /* Mission-specific 2D character silhouettes and equipment palettes. */
+    .crew-token.reactor .crew-suit{fill:#79933c;stroke:#d4ed9b;stroke-width:2.4}
+    .crew-token.reactor .crew-helmet{fill:#c6df85;stroke:#efffc5;stroke-width:2}
+    .crew-token.reactor .crew-visor{fill:#34482c;stroke:#b7e276}
+    .crew-token.reactor .crew-pack{fill:#4f6937;stroke:#d0e89a;stroke-width:2}
+    .crew-token.reactor .crew-boot{fill:#b1c87b;stroke:#efffc5}
+    .crew-token.reactor .sprite-extra{fill:none;stroke:#d7eca0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .crew-token.reactor .sprite-plate{fill:#506a34;stroke:#e1f5a8;stroke-width:1.3}
+    .crew-token.reactor .sprite-badge{fill:#d8e98a;stroke:#38452b;stroke-width:.8}
+    .crew-token.docking .crew-suit{fill:#367fa7;stroke:#b2ecff;stroke-width:2}
+    .crew-token.docking .crew-helmet{fill:#d4eef7;stroke:#fff;stroke-width:2}
+    .crew-token.docking .crew-visor{fill:#193a61;stroke:#ffd788;stroke-width:2}
+    .crew-token.docking .crew-pack{fill:#285a7b;stroke:#bcefff;stroke-width:2}
+    .crew-token.docking .sprite-extra{fill:none;stroke:#c5f2ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .crew-token.docking .sprite-tether{fill:none;stroke:#ffd788;stroke-width:2;stroke-dasharray:2 2}
+    .crew-token.docking .sprite-hook{fill:#ffd788;stroke:#fff0c7;stroke-width:1}
+    .crew-token.docking .sprite-lamp{fill:#ffcf72;stroke:#fff0be;stroke-width:.8}
+    .crew-token.fire .crew-suit{fill:#d96636;stroke:#ffd2a2;stroke-width:2.5}
+    .crew-token.fire .crew-helmet{fill:#f6a34c;stroke:#ffe8bd;stroke-width:2}
+    .crew-token.fire .crew-visor{fill:#4d3828;stroke:#fff0be;stroke-width:2}
+    .crew-token.fire .crew-pack{fill:#b94e2f;stroke:#ffd2a2;stroke-width:2}
+    .crew-token.fire .crew-boot{fill:#efc18a;stroke:#fff0ca}
+    .crew-token.fire .sprite-extra{fill:none;stroke:#ffe0aa;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .crew-token.fire .sprite-badge{fill:#ffd17a;stroke:#693f2b;stroke-width:1}
+    .crew-token.fire .sprite-hose{fill:none;stroke:#f2c35e;stroke-width:3;stroke-linecap:round}
+    .crew-token.fire .sprite-nozzle{fill:#a9c0bd;stroke:#eef7e9;stroke-width:1}
+  </style>
+  <style>
+    .prop-label{font:700 8px Consolas,monospace;letter-spacing:.8px;fill:#c5e6df;paint-order:stroke;stroke:#102332;stroke-width:2px}
+    .fire-flame{fill:#ff8748;stroke:#ffd16e;stroke-width:1.5;transform-origin:116px 279px;animation:flame-flicker .42s steps(2,end) infinite alternate}
+    .fire-core{fill:#ffe68b;animation:flame-flicker .3s steps(2,end) infinite alternate}
+    .fire-smoke{fill:#697884;opacity:.55;animation:smoke-rise 2.8s ease-in infinite}
+    .reactor-spark{fill:#e5f7a0;animation:spark 1s steps(2,end) infinite alternate}
+    .dock-beacon{fill:#f8cd68;animation:beacon 1.1s ease-in-out infinite alternate}
+    @keyframes flame-flicker{to{transform:scale(.9,1.08);opacity:.78}}
+    @keyframes smoke-rise{to{transform:translateY(-8px);opacity:.12}}
+    @keyframes spark{to{opacity:.25}}
+    @keyframes beacon{to{opacity:.35}}
+  </style>
+  <style>
+    /* Compact aerospace typography, using Windows system fonts with safe fallbacks. */
+    body,button,select{font-family:'Work Sans','Segoe UI Variable','Segoe UI',sans-serif}
+    .brand b,.mission h1,.panel-head strong,.crew h2,.stat strong,.end-card h2,.banner h2{font-family:'Work Sans','Segoe UI',sans-serif}
+    .mission h1{font-weight:700;letter-spacing:-.045em}
+    .brand b{font-weight:700;letter-spacing:.09em}
+    .panel-head strong,.crew h2{letter-spacing:.015em}
+    .action,.reset,.scenario-picker select{font-family:'Work Sans','Segoe UI',sans-serif;font-weight:600}
+  </style>
+  <style>
+    /* Visual direction: a practical station control room, not a generic dashboard. */
+    :root{--bg:#09141d;--panel:#101d27;--panel2:#14242f;--line:#2a3b47;--text:#e6eceb;--muted:#9aabae;--mint:#79d7bf;--blue:#6bb9ce;--violet:#ad9ad8;--amber:#eab36b;--red:#df7373;--green:#80c89c}
+    body{background:#09141d;color:#e6eceb;font-size:14px}
+    .shell{max-width:1420px}
+    .top{border-color:#31424b;padding-bottom:15px}
+    .mark{background:#72d4c2;box-shadow:none;border-radius:10px}
+    .brand b{font-size:13px;letter-spacing:.035em}
+    .brand small{color:#9aabae;font-size:12px}
+    .signal,.eyebrow,.scoreline,.score-sub,.stat label,.map-live,.map-legend,.event time{letter-spacing:.045em}
+    .mission{padding:26px 0 20px;gap:24px}
+    .mission h1{font-size:clamp(30px,3.8vw,46px);letter-spacing:-.035em}
+    .mission h1 span{color:#e6eceb}
+    .mission p{color:#aab8b8;font-size:14px}
+    .scorebox,.hazardbox{background:#12212b;border:1px solid #31434e;border-radius:9px;box-shadow:none}
+    .hazardbox{background:#241f23;border-color:#55423a}
+    .stat,.panel{background:#101d27;border:1px solid #2b3d48;border-radius:9px;box-shadow:none}
+    .stat{padding:12px 15px;border-top:2px solid #425964}
+    .stat label{color:#a4b3b4;font-size:10px}
+    .stat strong{font-size:23px;font-weight:600}
+    .panel-head{padding:13px 16px;border-color:#2b3d48}
+    .panel-head strong{font-size:13px;font-weight:650}
+    .panel-head small{font-size:11px;color:#9aaeb0}
+    .panel-body{padding:13px}
+    .crew{background:#14232d;border:1px solid #31434e;border-radius:8px;padding:13px}
+    .crew:before{width:3px}
+    .crew h2{font-size:14px;font-weight:650}
+    .role,.objective,.held,.resource .holder,.objective-box p,.hint{font-size:11px}
+    .badge{font-size:10px;letter-spacing:.025em}
+    .action,.reset{border-radius:6px;transition:background-color .15s,border-color .15s}
+    .action:hover{transform:none;background:#20534d}
+    .action.secondary{background:#1b2a33}
+    .action.danger{background:#432a29}
+    .resource{background:#14232d;border:1px solid #31434e;border-radius:7px}
+    .map-wrap{background:#08131c;padding:8px}
+    .map-legend{gap:13px;color:#a6b4b4;font-size:10px}
+    .map-live{color:#a0b2b2}
+    .event{font-size:11px;color:#bbc5c3}
+    .event time{color:#81989c}
+    .objective-box{background:#14232d;border:1px solid #31434e;border-radius:7px}
+    .banner{background:#30251e;border-color:#765438;border-radius:8px}
+    .end-card{background:#172a25;border-color:#396c55;border-radius:8px}
+    .end-card.lost{background:#302124;border-color:#754448}
+    .toast{background:#15242e;border-color:#455963;border-radius:7px}
+    .scenario-picker{color:#9aabae}
+    .scenario-picker select{background:#12212b;border-color:#3a4b55;border-radius:6px}
+    @media(max-width:560px){.mission h1{font-size:31px}.panel-head{padding:11px 12px}}
+  </style>
+  <style>
+    /* Restore the original depth gradients while keeping the simplified layout. */
+    body{background:radial-gradient(ellipse at 74% -20%,#17435a 0,transparent 42%),radial-gradient(ellipse at -12% 80%,#132a42 0,transparent 38%),var(--bg)}
+    .mark{background:linear-gradient(140deg,#9ff4dc,#54b7d4)}
+    .scorebox{background:linear-gradient(135deg,#132b3b,#0d1c29)}
+    .hazardbox{background:linear-gradient(135deg,#30252b,#191e29)}
+    .stat,.panel{background:linear-gradient(145deg,#102130f2,#0c1925f5)}
+    .resource{background:linear-gradient(145deg,#142936,#101e29)}
+    .map-wrap{background:radial-gradient(ellipse at 50% 50%,#163446 0,transparent 68%),#08131c}
+    .scenario-picker select{background:linear-gradient(135deg,#172b38,#10212d)}
+  </style>
+  <style>
+    .scenario-picker select option{background:#132936;color:#e6eceb}
+    .scenario-picker select option:checked{background:#386078;color:#fff}
+  </style>
+  <style>
+    .scenario-picker{position:relative;display:grid;gap:4px;color:#9aabae;font:9px Consolas,monospace;letter-spacing:.06em}
+    .scenario-toggle{width:min(260px,34vw);min-height:37px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 11px;text-align:left;color:#edf4f2;background:linear-gradient(135deg,#173244,#10212d);border:1px solid #426071;border-radius:7px;cursor:pointer;font:600 12px 'Work Sans','Segoe UI',sans-serif}
+    .scenario-toggle b{color:#85d9c4;font-size:16px;font-weight:500}
+    .scenario-menu{position:absolute;z-index:30;top:calc(100% + 7px);right:0;width:min(360px,86vw);max-height:min(68vh,520px);overflow:auto;padding:6px;display:grid;gap:4px;background:#0d1b25;border:1px solid #405560;border-radius:8px;box-shadow:0 14px 34px #0009}
+    .scenario-menu[hidden]{display:none}
+    .scenario-option{display:grid;gap:5px;width:100%;padding:10px;text-align:left;white-space:normal;color:#dce7e5;background:#14242e;border:1px solid #283c47;border-radius:6px;cursor:pointer}
+    .scenario-option:hover,.scenario-option[aria-pressed="true"]{background:#1b3440;border-color:#6bb9a9}
+    .scenario-option-title{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+    .scenario-option-title strong{font:600 12px 'Work Sans','Segoe UI',sans-serif}
+    .scenario-option-title small{color:#9cb7b7;font:9px Consolas,monospace;text-transform:uppercase}
+    .scenario-option-description{color:#a9b8b8;font:11px/1.4 'Work Sans','Segoe UI',sans-serif}
+    @media(max-width:700px){.scenario-toggle{width:min(220px,55vw)}.scenario-menu{right:0}}
+  </style>
+  <style>
+    #mission-kicker{display:inline-block;margin:0 0 5px;padding-left:11px;border-left:3px solid #79d7bf;color:#a7e8d6;font:700 17px/1.3 'Work Sans','Segoe UI',sans-serif;letter-spacing:.025em;text-transform:capitalize}
+  </style>
+  <style>
+    .fire-decor.extinguished .fire-smoke,.fire-decor.extinguished .fire-flame,.fire-decor.extinguished .fire-core{display:none}
+  </style>
+  <style>
+    .end-card .end-summary{max-width:760px;margin:6px 0 5px;color:#d9e9e5;font-size:12px;line-height:1.5}
+    .end-card #end-copy{color:#9cb1b5;font-size:10px}
+    .end-card h2{font-size:17px;margin-bottom:5px}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark astronaut-mark" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><path d="M5 29q1-8 8-9h6q7 1 8 9" fill="#163c4b" stroke="#092a37" stroke-width="1.5"/><path d="M9 20v-3m14 3v-3" stroke="#e6fffa" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="12" r="9" fill="#d5f4ec" stroke="#f4fffc" stroke-width="1.5"/><path d="M9 10q7-7 14 0v5q-7 5-14 0z" fill="#17495a" stroke="#62c9d4" stroke-width="1.2"/><path d="m11 10 4-2" stroke="#c8ffff" stroke-width="1.3" stroke-linecap="round"/><circle cx="24.5" cy="6" r="1.5" fill="#07313e"/></svg></div><div><b>Panic at The Station !</b><small>Gestion d’équipage dans l’espace</small></div></div>
+      <div class="top-right"><div class="scenario-picker"><span>MISSION</span><button class="scenario-toggle" id="scenario-toggle" type="button" aria-expanded="false" aria-controls="scenario-menu"><span id="scenario-current">Choisir une mission</span><b aria-hidden="true">⌄</b></button><div class="scenario-menu" id="scenario-menu" hidden></div></div><button class="reset" id="reset" type="button">Nouvelle partie ↻</button></div>
+    </header>
+    <section class="mission">
+      <div><div class="eyebrow" id="mission-kicker">MISSION 01 · SYSTÈMES VITAUX</div><h1><span id="mission-title">L’oxygène chute</span></h1><p id="mission-description">Coordonne les équipes, gère les ressources et préviens l’interblocage avant que les réserves ne s’épuisent.</p></div>
+      <div class="meter-stack"><div class="scorebox"><div class="scoreline"><span>RÉSERVES O₂</span><strong id="oxygen-label">100%</strong></div><div class="oxygen"><span id="oxygen-bar"></span></div><div class="score-sub"><span id="turn-label">TOUR 0</span><span id="score-label">SCORE 100</span></div></div><div class="hazardbox" id="hazard-box"><div class="scoreline"><span id="hazard-label">RISQUE</span><strong id="hazard-value">—</strong></div><div class="hazard-track"><span id="hazard-bar"></span></div><div class="score-sub"><span id="hazard-hint">CONTRAINTE DE MISSION</span><span id="difficulty-label"></span></div></div></div>
+    </section>
+    <section class="stats">
+      <article class="stat"><label>Interventions terminées</label><strong id="repairs">0 / 2</strong></article>
+      <article class="stat"><label>Équipes en attente</label><strong id="waiting">0</strong></article>
+      <article class="stat"><label>Retours en arrière</label><strong id="rollbacks">0</strong></article>
+    </section>
+    <section class="banner" id="recovery-banner"><h2>⚠ Interblocage : intervention requise</h2><p id="recovery-copy"></p><div class="recovery-options" id="recovery-options"></div></section>
+    <section class="end-card" id="end-card"><div><h2 id="end-title"></h2><p class="end-summary" id="end-summary"></p><p id="end-copy"></p></div><button class="action" type="button" data-game-action="reset">Rejouer</button></section>
+    <section class="layout">
+      <div class="left-stack">
+        <section class="panel"><header class="panel-head"><div><strong>Station · pont A</strong><small>Exploration 2D · équipage et systèmes en temps réel</small></div></header><div class="map-wrap"><svg class="station-map side-scene" id="station-map" viewBox="0 0 1000 480" role="img" aria-label="Scène 2D de profil dans la station spatiale, avec équipage et machines interactives"><defs><linearGradient id="space-bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101a38"/><stop offset="1" stop-color="#060e1e"/></linearGradient><linearGradient id="station-wall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29485b"/><stop offset="1" stop-color="#142b3d"/></linearGradient><linearGradient id="floor-grad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#526c78"/><stop offset=".12" stop-color="#293e4d"/><stop offset="1" stop-color="#172938"/></linearGradient><linearGradient id="window-grad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101a39"/><stop offset="1" stop-color="#17658a"/></linearGradient><filter id="soft-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="floor-grid" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M56 0H0V28" fill="none" stroke="#68818a" stroke-opacity=".22" stroke-width="1"/></pattern></defs>
+<rect width="1000" height="480" fill="url(#space-bg)"/><g class="stars" fill="#d9f2ff"><circle cx="88" cy="70" r="1.4"/><circle cx="172" cy="118" r="1"/><circle cx="278" cy="45" r="1.5"/><circle cx="765" cy="57" r="1"/><circle cx="904" cy="112" r="1.6"/><circle cx="826" cy="39" r="1"/><circle cx="950" cy="177" r="1"/><circle cx="62" cy="202" r="1"/></g>
+<!-- Panoramic viewport and a small world outside -->
+<rect x="346" y="38" width="308" height="152" rx="25" fill="#708e9b" stroke="#accbd0" stroke-width="3"/><rect x="357" y="49" width="286" height="130" rx="18" fill="url(#window-grad)"/><circle cx="578" cy="116" r="47" fill="#266c9b"/><path d="M541 91q25-18 48-8t36 31q-20 25-47 34t-46-8q16-16 9-49z" fill="#52a78f" opacity=".8"/><path d="M357 145q70-20 130 4t156-5v35H357z" fill="#75c2d5" opacity=".2"/><g fill="#e7f6ff"><circle cx="390" cy="76" r="1.5"/><circle cx="438" cy="120" r="1"/><circle cx="486" cy="67" r="1.3"/><circle cx="614" cy="74" r="1"/></g><path d="M362 55h276" stroke="#e5ffff" stroke-opacity=".24" stroke-width="3"/>
+<!-- Interior cross section -->
+<path d="M54 156Q54 130 80 130H920q26 0 26 26V355H54z" fill="url(#station-wall)" stroke="#7f9eaa" stroke-width="4"/><path d="M67 169H933V343H67z" fill="#162e40" stroke="#38566a" stroke-width="2"/><path d="M69 171H931V343H69z" fill="url(#floor-grid)"/>
+<!-- Color-coded room zones and bulkheads -->
+<path d="M72 179h276v164H72z" fill="#153c46" fill-opacity=".76"/><path d="M353 179h293v164H353z" fill="#1b3449" fill-opacity=".65"/><path d="M651 179h277v164H651z" fill="#292947" fill-opacity=".72"/><path d="M350 177v166m298-166v166" stroke="#8caab2" stroke-width="8"/><path d="M350 199v54m0 25v44m298-123v54m0 25v44" stroke="#172b3b" stroke-width="11"/>
+<!-- Wall conduits, lights and wall-mounted equipment -->
+<path d="M87 165h826M90 176h245m315 0h270" fill="none" stroke="#76b3bd" stroke-width="4" opacity=".7"/><path d="M105 167v30m30-30v30m695-30v30m30-30v30m-650-32h170m190 0h170" stroke="#3e7583" stroke-width="3"/><rect x="98" y="142" width="90" height="18" rx="8" fill="#304d5c" stroke="#89aeb9"/><rect x="812" y="142" width="90" height="18" rx="8" fill="#304d5c" stroke="#89aeb9"/><circle class="warning-lamp" cx="111" cy="151" r="3"/><circle cx="125" cy="151" r="3" fill="#65dfbd"/><circle cx="840" cy="151" r="3" fill="#65dfbd"/><circle cx="854" cy="151" r="3" fill="#65dfbd"/>
+<!-- Habitat details -->
+<text class="side-room-title" id="bay-life-title" x="210" y="211" text-anchor="middle">SYSTÈMES VITAUX</text><text class="side-room-sub" id="bay-life-sub" x="210" y="229" text-anchor="middle">OXYGÈNE · FILTRATION</text><rect class="side-prop" x="105" y="250" width="67" height="62" rx="8"/><path d="M114 263h49m-49 10h32m-32 10h43" stroke="#6ea9b2" stroke-width="3"/><circle cx="155" cy="298" r="4" fill="#6ce0c7"/><rect class="side-prop" x="276" y="246" width="48" height="71" rx="8"/><path d="M285 258h30v37h-30z" fill="#122c3c" stroke="#78a9b4"/><path d="M291 285l6-13 6 8 6-12" fill="none" stroke="#88e8d0" stroke-width="2"/>
+<!-- Operations room -->
+<text class="side-room-title" id="bay-control-title" x="500" y="211" text-anchor="middle">CENTRE DE CONTRÔLE</text><text class="side-room-sub" id="bay-control-sub" x="500" y="229" text-anchor="middle">PONT A · OPS</text><rect x="402" y="245" width="196" height="57" rx="10" fill="#263f56" stroke="#7997aa" stroke-width="2"/><path d="M414 254h74v34h-74z" fill="#0b2030" stroke="#59b8ca" stroke-width="2"/><path d="M421 279l13-13 10 9 11-12 12 10 14-8" fill="none" stroke="#83edce" stroke-width="2"/><rect x="501" y="254" width="84" height="34" rx="3" fill="#12263a" stroke="#9b88e2" stroke-width="2"/><path d="M510 264h62m-62 8h42m-42 8h53" stroke="#b7a8f4" stroke-width="2"/><path d="M462 303v17m76-17v17m-91 0h106" stroke="#91aeb8" stroke-width="4"/>
+<!-- Engineering room -->
+<text class="side-room-title" id="bay-energy-title" x="790" y="211" text-anchor="middle">MODULE ÉNERGIE</text><text class="side-room-sub" id="bay-energy-sub" x="790" y="229" text-anchor="middle">BUS ÉLECTRIQUE · RÉACTEUR</text><rect x="686" y="250" width="46" height="70" rx="8" fill="#39335b" stroke="#a58ee2" stroke-width="2"/><circle cx="709" cy="277" r="14" fill="#191d36" stroke="#d0b7ff" stroke-width="3"/><circle cx="709" cy="277" r="5" fill="#b29aff"/><path d="M709 260v34m-17-17h34m-29-12 24 24m0-24-24 24" stroke="#d7c8ff" stroke-width="1.5"/><rect x="842" y="250" width="54" height="66" rx="7" fill="#26354b" stroke="#9f8bd3" stroke-width="2"/><path d="M851 263h36m-36 10h27m-27 10h33m-33 10h20" stroke="#b49de8" stroke-width="3"/>
+<!-- Deck, walking lanes and module lights -->
+<path d="M55 345H945v48H55z" fill="url(#floor-grad)" stroke="#90aab0" stroke-width="3"/><path d="M55 355H945v38H55z" fill="url(#floor-grid)"/><path d="M72 343h276m5 0h289m7 0h276" stroke="#b7d6d5" stroke-width="4"/><path d="M80 371h260m20 0h280m20 0h260" stroke="#557180" stroke-width="2" stroke-dasharray="5 9"/><path d="M364 345v48m272-48v48" stroke="#849ca4" stroke-width="4"/><text class="side-room-sub" id="bay-life-footer" x="210" y="414" text-anchor="middle">SYSTÈMES VITAUX</text><text class="side-room-sub" id="bay-control-footer" x="500" y="414" text-anchor="middle">CENTRE DE CONTRÔLE</text><text class="side-room-sub" id="bay-energy-footer" x="790" y="414" text-anchor="middle">ÉNERGIE</text><text class="side-status" x="500" y="458" text-anchor="middle">PANIC AT THE STATION  ·  ORBITE TERRESTRE</text>
+<g id="scenario-decor-layer" aria-hidden="true"></g><g id="route-layer"></g><g id="resource-layer"></g><g id="crew-layer"></g></svg></div><div class="map-legend" id="map-legend" aria-label="Légende de la mission"></div></section>
+        <section class="panel"><header class="panel-head"><div><strong>Équipage & interventions</strong><small>Choisis une action pour chaque équipe. Terminer libère ses systèmes.</small></div><span class="eyebrow" id="phase-label">OPÉRATIONS</span></header><div class="panel-body"><div class="crew-list" id="crew-list"></div></div></section>
+      </div>
+      <div class="right-stack">
+        <section class="panel"><header class="panel-head"><div><strong>Systèmes critiques</strong><small>Une seule équipe peut utiliser chaque console.</small></div></header><div class="panel-body"><div class="resources" id="resources"></div></div></section>
+        <section class="panel"><header class="panel-head"><div><strong>Journal de bord</strong><small>Décisions et alertes système</small></div><span class="eyebrow">LIVE</span></header><div class="panel-body"><div class="feed" id="feed"></div></div></section>
+        <section class="panel"><header class="panel-head"><div><strong>Briefing</strong><small>Condition de victoire</small></div></header><div class="panel-body"><div class="objective-box"><b id="briefing-title">Objectif de mission</b><p id="briefing-copy">Les équipes se partagent des ressources limitées. Anticipe leur ordre de demande pour éviter une attente circulaire.</p></div><p class="hint">Si un interblocage survient, choisis une équipe à réinitialiser. Elle recommencera son intervention, mais ses ressources seront libérées. Le moteur DFS du projet détecte réellement le cycle.</p></div></section>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    const $=id=>document.getElementById(id);let gameState=null;
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2500)}
+    async function command(path,data={}){try{const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw Error(result.error||'Action impossible');gameState=result;render();}catch(error){toast(error.message);await syncState().catch(()=>{})}}
+    function initials(name){return name.split(' ').map(part=>part[0]).slice(0,2).join('')}
+    function crewSprite(scenario){
+      const common='<ellipse class="crew-shadow" cx="0" cy="1" rx="17" ry="4"/><path class="crew-arm" d="M-7-29l-15 9 3 5 15-7m11-7 15 9-3 5-15-7"/><path class="crew-leg" d="M-5-16l-5 13m15-13 5 13"/><path class="crew-boot" d="M-13-4l-3 4 8 2 3-5m14 1 3 4-8 2-3-5"/><path class="crew-suit" d="M-9-32q0-4 5-4h8q5 0 5 4v19q-9 6-18 0z"/><circle class="crew-helmet" cx="0" cy="-45" r="11"/><path class="crew-visor" d="M2-53q9 3 8 10-2 5-8 5z"/><path class="crew-glint" d="M3-51l3 2"/>';
+      const packs={
+        oxygen:'<rect class="crew-pack" x="-10" y="-34" width="20" height="23" rx="5"/>',
+        reactor:'<rect class="crew-pack" x="-13" y="-36" width="26" height="27" rx="5"/>',
+        docking:'<rect class="crew-pack" x="-13" y="-37" width="26" height="27" rx="7"/>',
+        fire:'<rect class="crew-pack" x="-14" y="-40" width="28" height="31" rx="9"/>'
+      };
+      const details={
+        oxygen:'<path class="sprite-extra" d="M-10-30l-4 4v12h4m24-16 4 4v12h-4"/><path class="crew-detail" d="M-5-26h10m-8 5h6"/>',
+        reactor:'<path class="sprite-extra" d="M-14-30h-5v13h5m28-13h5v13h-5M-10-34v-5h20v5M-8-11h16M-8-9v3m16-3v3"/><rect class="sprite-plate" x="-7" y="-30" width="14" height="9" rx="2"/><circle class="sprite-badge" cx="0" cy="-25.5" r="3.2"/><path class="sprite-extra" d="M0-29v7m-3.1-5.2 6.2 3.5m0-3.5-6.2 3.5"/>',
+        docking:'<path class="sprite-extra" d="M-12-31l-5-4v10m29-6 5-4v10M-8-35v-4m16 4v-4M-7-28h14m-12 5h10"/><path class="sprite-tether" d="M-13-31Q-25-37-24-49t9-10"/><circle class="sprite-hook" cx="-15" cy="-59" r="3"/><circle class="sprite-lamp" cx="-14" cy="-25" r="2"/><circle class="sprite-lamp" cx="14" cy="-25" r="2"/>',
+        fire:'<path class="sprite-extra" d="M-7-37v24m14-24v24M-11-12h22m-10-25h20m-7 1v-4h14v4"/><circle class="sprite-badge" cx="5" cy="-26" r="3"/><path class="sprite-hose" d="M10-31Q23-32 22-20t-10 9"/><path class="sprite-nozzle" d="M8-12h8v4H8z"/>'
+      };
+      return (packs[scenario]||packs.oxygen)+common+(details[scenario]||details.oxygen)
+    }
+    function scenarioDecor(scenario,state){
+      const scenes={
+        oxygen:`<g class="decor oxygen-decor"><!-- Air filtration ducting and scrubber banks --><path d="M92 238h50v-15h39v15h26m-115 8h68m-31-8v24" fill="none" stroke="#65c9c4" stroke-width="5"/><rect x="101" y="265" width="68" height="58" rx="7" fill="#1f5962" stroke="#93eee0" stroke-width="2"/><path d="M111 274h48v36h-48z" fill="#10313e" stroke="#66d4cf" stroke-width="2"/><path d="M118 279v25m8-25v25m8-25v25m8-25v25m8-25v25" stroke="#76ded2" stroke-width="2"/><circle cx="135" cy="292" r="22" fill="none" stroke="#d4fff1" stroke-opacity=".22" stroke-width="2"/><path d="M135 275v34m-17-17h34m-29-12 24 24m0-24-24 24" stroke="#8ae7d4" stroke-width="1.5"/><rect x="176" y="267" width="18" height="49" rx="8" fill="#28515d" stroke="#75ccc9" stroke-width="2"/><path d="M181 277h8m-8 8h8m-8 8h8" stroke="#b0f9e7" stroke-width="2"/><text class="prop-label" x="135" y="336" text-anchor="middle">FILTRES CO₂</text></g>`,
+        reactor:`<g class="decor reactor-decor"><!-- Containment reactor, coolant pipes and hazard beacons --><path d="M389 255h18v-17h28v17m0-9h23v9m-89 10h20m64 0h22" fill="none" stroke="#87a34c" stroke-width="5"/><rect x="400" y="264" width="74" height="63" rx="13" fill="#303c37" stroke="#b1d477" stroke-width="3"/><circle cx="437" cy="294" r="25" fill="#172a28" stroke="#c1e676" stroke-width="4"/><circle cx="437" cy="294" r="15" fill="#83b64e" opacity=".7"/><circle cx="437" cy="294" r="7" fill="#d7f58a"/><path d="M437 267v54m-27-27h54m-46-19 38 38m0-38-38 38" stroke="#e0f7a2" stroke-width="2"/><path d="M411 327v7m52-7v7m-58 0h64" stroke="#718c70" stroke-width="4"/><circle class="reactor-spark" cx="390" cy="244" r="4"/><circle class="reactor-spark" cx="475" cy="248" r="3"/><text class="prop-label" x="437" y="342" text-anchor="middle">CŒUR · CONFINEMENT</text></g>`,
+        docking:`<g class="decor docking-decor"><!-- Approaching cargo outside the viewport; docking beacon and guide arm --><path d="M397 106h57l18 13-18 13h-57l-11-13z" fill="#bd9654" stroke="#ffe3a1" stroke-width="2"/><path d="M407 110h21v18h-21zm29 0h13l12 9-12 9h-13z" fill="#2f5268" stroke="#9fcedd" stroke-width="1.5"/><circle cx="400" cy="119" r="4" fill="#ffdf8b"/><path d="M466 119h31" stroke="#f7d878" stroke-width="2" stroke-dasharray="4 3"/><circle cx="502" cy="119" r="5" fill="none" stroke="#80e6d1" stroke-width="2"/><path d="M868 276h33v39h-33z" fill="#344b5b" stroke="#a5c3cb" stroke-width="2"/><path d="M874 284h21m-21 8h21m-21 8h14" stroke="#70d0d2" stroke-width="2"/><path d="M884 316v12m-18 0h36" stroke="#b0c8ca" stroke-width="3"/><circle class="dock-beacon" cx="884" cy="270" r="5"/><text class="prop-label" x="884" y="343" text-anchor="middle">BALISE AMARRAGE</text></g>`,
+        fire:`<g class="decor fire-decor"><!-- Visible fire in the lab and the dedicated suppression pump --><path class="fire-smoke" d="M102 277q-13-17 1-29 8-7 3-17 24 9 16 27 13-6 13-19 20 19 7 37z"/><path class="fire-flame" d="M106 279q-9-11 1-21 6-5 4-11 14 8 7 19 10-5 8-13 12 15 2 26z"/><path class="fire-core" d="M113 279q-4-7 2-12 4-4 3-8 8 8 4 14 5-2 4-7 6 9 0 13z"/><rect x="390" y="267" width="76" height="48" rx="9" fill="#743d32" stroke="#ffc27a" stroke-width="3"/><circle cx="411" cy="290" r="13" fill="#293947" stroke="#8dd6d4" stroke-width="3"/><circle cx="411" cy="290" r="5" fill="#63c9c7"/><path d="M411 277v26m-13-13h26m-22-9 18 18m0-18-18 18" stroke="#d5f2e8" stroke-width="1.5"/><rect x="432" y="276" width="24" height="22" rx="4" fill="#293f4a" stroke="#93bec1" stroke-width="2"/><circle cx="444" cy="287" r="6" fill="#62a9b0"/><path d="M420 267v-10h19m0 0h27v10M428 315v10h30v-10m-111-4h-24v18h-46" fill="none" stroke="#76c6cd" stroke-width="5"/><path d="M319 329h-35" stroke="#e08d6a" stroke-width="2" stroke-dasharray="5 4"/><text class="prop-label" x="428" y="342" text-anchor="middle">POMPE ANTI-INCENDIE</text></g>`
+      };
+      const scene=scenes[scenario]||scenes.oxygen;
+      const fireExtinguished=scenario==='fire'&&state.crews.some(crew=>crew.id==='fire_team'&&crew.status==='complete');
+      return fireExtinguished?scene.replace('class="decor fire-decor"','class="decor fire-decor extinguished"'):scene
+    }
+    function renderMap(state){
+      $('scenario-decor-layer').innerHTML=scenarioDecor(state.scenario_id,state);
+      const bayX={life:210,control:500,energy:790},startX={life:314,control:500,energy:686},resourceGroups={},crewGroups={},resourcePoints={},starts={};
+      for(const r of state.resources)(resourceGroups[r.bay]??=[]).push(r);
+      for(const c of state.crews)(crewGroups[c.start_bay]??=[]).push(c);
+      for(const [bay,group] of Object.entries(resourceGroups))group.forEach((r,i)=>resourcePoints[r.id]={x:(bayX[bay]||500)+(i-(group.length-1)/2)*116,y:338});
+      for(const [bay,group] of Object.entries(crewGroups))group.forEach((c,i)=>starts[c.id]={x:(startX[bay]||500)+(i-(group.length-1)/2)*70,y:343});
+      const routes=[],tokens=[];
+      state.crews.forEach((crew,index)=>{
+        let point;
+        if(crew.status==='complete')point={x:478+index*42,y:343};
+        else if(crew.status==='waiting'&&crew.next_resource){const p=resourcePoints[crew.next_resource]||{x:500};point={x:p.x+(p.x<500?-52:52),y:343}}
+        else if(crew.held_ids.length){const p=resourcePoints[crew.held_ids[crew.held_ids.length-1]]||{x:500};point={x:p.x+(index%2===0?-54:54),y:343}}
+        else point=starts[crew.id];
+        const origin=starts[crew.id],tone=crew.color==='cyan'?'life':'power',status=crew.status==='waiting'?'waiting':'';
+        if(crew.status!=='complete')routes.push(`<path class="crew-route ${tone} ${status}" d="M${origin.x} 343H${point.x}"/>`);
+        const label=crew.name.split(' ')[0].toUpperCase(),stateLabel=crew.status==='waiting'?'ATTENTE':crew.status==='complete'?'TERMINÉE':crew.status==='ready_to_finish'?'PRÊTE':'EN MISSION';
+        tokens.push(`<g class="crew-token ${tone} ${status} ${esc(state.scenario_id)}" transform="translate(${point.x} ${point.y})" aria-label="${esc(crew.name)} · ${stateLabel}">${crewSprite(state.scenario_id)}<text class="crew-label" y="-68">${esc(label)}</text><text class="crew-state" y="-57">${stateLabel}</text></g>`)
+      });
+      $('route-layer').innerHTML=routes.join('');
+      $('resource-layer').innerHTML=state.resources.map(resource=>{
+        const p=resourcePoints[resource.id]||{x:500,y:338},busy=resource.available===0;
+        const model=resource.kind==='tank'?`<ellipse class="machine-shadow" cx="0" cy="3" rx="28" ry="4"/><rect class="tank-back" x="-20" y="-61" width="40" height="61" rx="12"/><rect class="tank-front" x="-16" y="-58" width="32" height="54" rx="10"/><path class="tank-highlight" d="M-8-49v33"/><path class="tank-valve" d="M-8-67h16v7H-8zm-5-4h26v4h-26z"/><circle class="tank-gauge" cx="5" cy="-37" r="5"/><path class="tank-pipe" d="M16-24h12v19"/><path d="M-24 1h48v5h-48z" fill="#607d83"/>`:`<ellipse class="machine-shadow" cx="0" cy="3" rx="36" ry="4"/><path class="console-side" d="M-34-43h68v39h-68z"/><path class="console-face" d="M-28-38h56v26h-56z"/><path class="console-screen" d="M-22-33h44v14h-44z"/><path class="console-wave" d="M-17-25l8-5 7 7 8-8 10 6"/><circle class="console-light" cx="-13" cy="-8" r="2.5"/><circle class="console-light" cx="0" cy="-8" r="2.5"/><circle class="console-light" cx="13" cy="-8" r="2.5"/><path d="M-28-3h56v6h-56z" fill="#718390"/>`;
+        return `<g class="resource-marker ${resource.kind} ${busy?'busy':''}" transform="translate(${p.x} ${p.y})" aria-label="${esc(resource.name)} · ${busy?'occupé':'libre'}"><circle class="resource-ping" cy="-31" r="35" filter="url(#soft-glow)"/>${model}<text class="resource-small" y="18">${esc(resource.short)}</text><text class="resource-status" y="30">${busy?'OCCUPÉ':'OPÉRATIONNEL'}</text></g>`
+      }).join('');
+      for(const bay of ['life','control','energy']){$(`bay-${bay}-title`).textContent=state.scenario.bays[bay]||bay.toUpperCase();const resources=state.resources.filter(r=>r.bay===bay);$(`bay-${bay}-sub`).textContent=resources.map(r=>r.short).join(' · ')||'MODULE DISPONIBLE';$(`bay-${bay}-footer`).textContent=state.scenario.bays[bay]||bay.toUpperCase()}
+      $('crew-layer').innerHTML=tokens.join('')
+    }
+    function render(){if(!gameState)return;const s=gameState;renderMap(s);$('map-legend').innerHTML=s.crews.map(c=>`<span><i class="legend-dot ${c.color==='violet'?'power':''}"></i>${esc(c.name)} · ${esc(c.role)}</span>`).join('')+`<span><i class="legend-dot resource"></i>${esc(s.resources.map(r=>r.short).join(' · '))}</span><span><i class="legend-line"></i>Équipe en attente</span>`;const menu=$('scenario-menu'),catalogKey=s.scenario_catalog.map(item=>item.id).join('|');if(menu.dataset.catalog!==catalogKey){menu.innerHTML=s.scenario_catalog.map(item=>`<button class="scenario-option" type="button" data-scenario-id="${esc(item.id)}" aria-pressed="false"><span class="scenario-option-title"><strong>${esc(item.title)}</strong><small>${esc(item.difficulty)}</small></span><span class="scenario-option-description">${esc(item.description)}</span></button>`).join('');menu.dataset.catalog=catalogKey}for(const option of menu.querySelectorAll('[data-scenario-id]'))option.setAttribute('aria-pressed',String(option.dataset.scenarioId===s.scenario_id));$('scenario-current').textContent=s.scenario.title;$('mission-kicker').textContent=`${s.scenario.kicker} · ${s.scenario.difficulty.toUpperCase()}`;$('mission-title').textContent=s.scenario.title;$('mission-description').textContent=s.scenario.description;$('briefing-title').textContent=s.scenario.objective;$('briefing-copy').textContent=s.scenario.briefing;$('oxygen-label').textContent=`${s.oxygen}%`;const hazardBox=$('hazard-box');hazardBox.classList.toggle('active',Boolean(s.hazard));if(s.hazard){const h=s.hazard;$('hazard-label').textContent=h.label;$('hazard-value').textContent=`${h.value}%`;$('hazard-hint').textContent=h.direction==='up'?'DANGER SI LA JAUGE MONTE':'DANGER SI LA JAUGE BAISSE';$('difficulty-label').textContent=s.scenario.difficulty.toUpperCase();const hbar=$('hazard-bar');hbar.style.width=`${h.value}%`;const danger=h.direction==='up'?h.value>=70:h.value<=30;hbar.className=`hazard-fill ${h.direction} ${danger?'warning':''} ${s.phase==='lost'?'critical':''}`}const bar=$('oxygen-bar');bar.style.width=`${s.oxygen}%`;bar.classList.toggle('low',s.oxygen<=32);$('turn-label').textContent=`TOUR ${s.turn}`;$('score-label').textContent=`SCORE ${s.score}`;$('repairs').textContent=`${s.crews.filter(c=>c.status==='complete').length} / ${s.crews.length}`;$('waiting').textContent=s.crews.filter(c=>c.status==='waiting').length;$('rollbacks').textContent=s.rollbacks;$('phase-label').textContent=s.phase==='running'?'OPÉRATIONS':s.phase==='recovery'?'DÉCISION REQUISE':s.phase==='won'?'STATION STABLE':'MISSION TERMINÉE';
+      $('crew-list').innerHTML=s.crews.map(c=>{
+        const progress=Array.from({length:c.total},(_,i)=>`<span class="step ${i<c.progress?'done':''}" style="--crew-color:${c.color==='cyan'?'var(--blue)':'var(--violet)'}"></span>`).join('');
+        const actions=[];
+        if(s.phase==='running'&&(c.status==='ready'||c.status==='working'))actions.push(`<button class="action" type="button" data-game-action="request" data-crew="${esc(c.id)}">Autoriser · ${esc(c.next_resource_name)}</button>`);
+        if(s.phase==='running'&&c.status==='ready_to_finish')actions.push(`<button class="action" type="button" data-game-action="complete" data-crew="${esc(c.id)}">Terminer l’intervention</button>`);
+        if(s.phase==='running'&&c.status==='waiting')actions.push(`<button class="action secondary" type="button" data-game-action="cancel-wait" data-crew="${esc(c.id)}">Annuler l’attente</button>`);
+        if(s.phase==='running'&&c.progress>0&&c.status!=='complete')actions.push(`<button class="action secondary" type="button" data-game-action="rollback" data-crew="${esc(c.id)}">Relâcher ses ressources</button>`);
+        if(c.status==='waiting')actions.push('<span class="badge waiting">EN ATTENTE</span>');
+        if(c.status==='complete')actions.push('<span class="badge complete">TERMINÉE</span>');
+        return `<article class="crew" style="--crew-color:${c.color==='cyan'?'var(--blue)':'var(--violet)'}"><div class="crew-top"><div class="identity"><div class="avatar">${esc(initials(c.name))}</div><div><h2>${esc(c.name)}</h2><div class="role">${esc(c.role)}</div></div></div><span class="badge ${esc(c.status)}">${c.status==='ready_to_finish'?'PRÊTE':c.status==='working'?'EN INTERVENTION':c.status==='ready'?'DISPONIBLE':c.status==='complete'?'TERMINÉE':'EN ATTENTE'}</span></div><p class="objective">${esc(c.task)}</p><div class="progress">${progress}</div><div class="crew-bottom"><div class="held">Détient : <b>${c.held.length?c.held.map(esc).join(' · '):'aucun système'}</b></div><div class="crew-actions">${actions.join('')}</div></div></article>`
+      }).join('');
+      $('resources').innerHTML=s.resources.map(r=>`<article class="resource"><div class="resource-top"><b>${esc(r.name)}</b><span>${r.available} / ${r.capacity} LIBRE</span></div><div class="holder">${r.holders.length?`Utilisé par <strong>${r.holders.map(esc).join(', ')}</strong>`:'Console disponible'}${r.queue.length?` · File : ${r.queue.map(esc).join(', ')}`:''}</div></article>`).join('');$('feed').innerHTML=s.events.slice().reverse().map(e=>`<div class="event"><time>${esc(e.time)}</time><span>${esc(e.text)}</span></div>`).join('');
+      const banner=$('recovery-banner');banner.classList.toggle('show',s.phase==='recovery');if(s.phase==='recovery'){$('recovery-copy').textContent=`Le moteur a trouvé une attente circulaire entre ${s.cycle.join(' et ')}. Le choix recommandé par la politique anti-interblocage est ${s.crews.find(c=>c.id===s.recommended_victim)?.name||'une équipe'}; tu peux choisir l’autre.`;$('recovery-options').innerHTML=s.cycle_ids.map(id=>{const crew=s.crews.find(c=>c.id===id);const recommended=id===s.recommended_victim;return `<button class="action ${recommended?'danger':'secondary'}" type="button" data-game-action="recover" data-crew="${esc(id)}">Réinitialiser ${esc(crew.name)}${recommended?' · recommandé':''}</button>`}).join('')}else $('recovery-options').innerHTML='';
+      const end=$('end-card');const ended=s.phase==='won'||s.phase==='lost';end.classList.toggle('show',ended);end.classList.toggle('lost',s.phase==='lost');if(ended){const failureTitles={oxygen:'Réserves épuisées · mission échouée',heat:'Réacteur en surchauffe · mission échouée',alignment:'Cargo perdu · mission échouée',fire:'Incendie généralisé · mission échouée'};$('end-title').textContent=s.phase==='won'?'Objectif atteint · mission réussie':failureTitles[s.failure_type]||'Mission échouée';$('end-summary').textContent=s.result_summary||'';$('end-copy').textContent=`${s.turn} tours · ${s.rollbacks} réinitialisation${s.rollbacks===1?'':'s'} · score ${s.score}.`}}
+    async function newGame(){await command('/api/reset',{scenario:gameState?.scenario_id||'oxygen'})}
+    $('scenario-toggle').addEventListener('click',()=>{const menu=$('scenario-menu');menu.hidden=!menu.hidden;$('scenario-toggle').setAttribute('aria-expanded',String(!menu.hidden))});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('scenario-menu').hidden=true;$('scenario-toggle').setAttribute('aria-expanded','false')}});
+    async function syncState(){try{const response=await fetch('/api/state',{cache:'no-store'});if(!response.ok)throw Error('Serveur du jeu inaccessible');gameState=await response.json();render()}catch(error){throw error}}
+    document.addEventListener('click',event=>{if(!(event.target instanceof Element))return;const option=event.target.closest('[data-scenario-id]');if(option){$('scenario-menu').hidden=true;$('scenario-toggle').setAttribute('aria-expanded','false');void command('/api/scenario',{scenario:option.dataset.scenarioId});return}if(!event.target.closest('.scenario-picker')){$('scenario-menu').hidden=true;$('scenario-toggle').setAttribute('aria-expanded','false')}const button=event.target.closest('[data-game-action]');if(!button)return;const action=button.dataset.gameAction;const crew=button.dataset.crew;if(action==='reset'){void newGame();return}const paths={request:'/api/request',complete:'/api/complete',recover:'/api/recover',rollback:'/api/rollback','cancel-wait':'/api/cancel-wait'};if(paths[action]&&crew)void command(paths[action],{crew})});
+    $('reset').addEventListener('click',newGame);syncState().catch(()=>toast('Serveur du jeu inaccessible'));setInterval(()=>syncState().catch(()=>{}),1000);
+  </script>
+</body>
+</html>

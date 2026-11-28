@@ -1,44 +1,51 @@
 AOSProject2/
-|-- pyproject.toml                  # Configuration du paquet et commande deadlock-sim
-|-- requirements.txt                # Dépendances des outils d'expérimentation
-|-- README.md                       # Installation, usage et architecture
-|-- FileArchitecture.txt            # Ce plan des fichiers
+|-- README.md                         # Vue d'ensemble, lancement, règles du jeu et tests
+|-- FileArchitecture.txt              # Inventaire des fichiers principaux
+|-- pyproject.toml                     # Paquet Python et commandes d'entrée
+|-- requirements.txt                   # Notes sur les dépendances (bibliothèque standard)
 |
-|-- src/deadlock_simulator/
-|   |-- __init__.py                 # Version du paquet
-|   |-- __main__.py                 # Point d'entrée python -m
-|   |-- cli.py                      # Arguments CLI et sélection de scénario
-|   |-- gui.py                      # Interface Tkinter et état de simulation en direct
-|   |-- logging_config.py           # Journal console/fichier avec PID et thread ID
-|   |-- domain/
-|   |   |-- models.py               # Process, Resource, états, événements, exceptions
-|   |-- core/
-|   |   |-- resource_manager.py     # Capacités, allocations, files FIFO, synchronisation
-|   |   |-- wait_for_graph.py       # Construction du graphe d'attente
-|   |   |-- detector.py             # Détection de cycle par DFS
-|   |   |-- recovery.py             # Choix de victime et vérification de libération
-|   |   |-- prevention.py           # Politique d'ordre total des ressources
-|   |-- concurrency/
-|   |   |-- runner.py               # Workers, thread détecteur et arrêt
-|   |-- scenarios/
-|       |-- catalog.py              # Scénarios exécutables
+|-- src/
+|   |-- deadlock_simulator/
+|   |   |-- __main__.py                # python -m src.deadlock_simulator
+|   |   |-- cli.py                     # CLI et sélection des scénarios
+|   |   |-- gui.py                     # Interface Tkinter
+|   |   |-- web_gui.py                 # Tableau de bord web du simulateur
+|   |   |-- logging_config.py          # Configuration des journaux
+|   |   |-- domain/models.py           # Processus, ressources, états et exceptions
+|   |   |-- core/
+|   |   |   |-- resource_manager.py    # Capacités, allocations, FIFO et synchronisation
+|   |   |   |-- wait_for_graph.py       # Construction du graphe d'attente
+|   |   |   |-- detector.py             # Détection DFS des cycles
+|   |   |   |-- recovery.py             # Sélection de victime et récupération
+|   |   |   |-- prevention.py            # Prévention par ordre total
+|   |   |   |-- banker.py               # Vérification d'état sûr du banquier
+|   |   |-- concurrency/runner.py       # Workers et thread de détection
+|   |   |-- scenarios/
+|   |   |   |-- catalog.py              # Scénarios du simulateur
+|   |   |   |-- examples.py             # Exemples de graphe
+|   |   |-- web/index.html              # Interface web du simulateur
+|   |-- space_station_game/
+|       |-- __main__.py                 # python -m src.space_station_game
+|       |-- game.py                     # Missions, règles, état, risques et résultats
+|       |-- server.py                   # Serveur local et API du jeu
+|       |-- web/index.html              # Interface 2D et sélecteur de missions
 |
 |-- tests/
-|   |-- test_simulator.py           # Capacités, FIFO, récupération et prévention
-|   |-- unit/                       # Gestionnaire, graphe, détecteur et runner
-|   |-- integration/                # Scénarios sûrs et avec interblocage
+|   |-- test_simulator.py               # Tests du simulateur et des règles
+|   |-- unit/                           # Tests unitaires des composants
+|   |-- integration/                    # Tests de scénarios et récupération
 |
 |-- experiments/
-|   |-- run_detector_benchmark.py   # Mesures reproductibles du détecteur DFS
-|   |-- run_benchmarks.py           # Mesures de simulations concurrentes
-|   |-- generate_charts.py          # Graphique des mesures de simulation
-|   |-- configurations/             # Paramètres de benchmark versionnés
-|   |-- results/raw/                # Échantillons JSONL
-|   |-- results/tables/             # Résumés CSV
-|   |-- results/figures/            # Graphiques SVG/PNG
+|   |-- configurations/                 # Paramètres expérimentaux
+|   |-- results/raw/                    # Données brutes
+|   |-- results/tables/                 # Résumés CSV
+|   |-- results/figures/                # Graphiques
+|   |-- run_detector_benchmark.py       # Mesures du détecteur DFS
+|   |-- run_benchmarks.py               # Mesures des simulations
+|   |-- generate_charts.py              # Génération des graphiques
 |
 |-- docs/
-|   |-- report/                     # Source LaTeX et bibliographie du rapport
-|   |-- presentation/               # Source Beamer
+|   |-- report/                         # Sources LaTeX et bibliographie
+|   |-- presentation/                   # Sources de présentation Beamer
 |
-|-- logs/                           # Journaux d'exécution générés
+|-- logs/                               # Journaux générés

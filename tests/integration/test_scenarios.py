@@ -18,6 +18,5 @@ class ScenarioIntegrationTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(sorted(results.values()), [0, 4])
 
-
 if __name__ == "__main__":
     unittest.main()
