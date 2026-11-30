@@ -66,6 +66,5 @@ python -m unittest discover -s tests -v
 - `src/space_station_game/` : règles des missions, serveur web local et interface de **Panic at The Station !**.
 - `tests/` : tests unitaires et d’intégration des deux applications et de leurs composants.
 - `experiments/` : paramètres, scripts et résultats des mesures.
-- `docs/report/` et `docs/presentation/` : sources du rapport et des diapositives.
 - `logs/` : journaux générés à l’exécution.
 - `FileArchitecture.txt` : inventaire des fichiers principaux.
