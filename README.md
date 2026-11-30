@@ -2,7 +2,7 @@
 
 Ce dépôt contient deux applications liées à la gestion des ressources et aux interblocages :
 
-- un simulateur pédagogique avec exécution en ligne de commande, tableau de bord web et interface Tkinter;
+- un simulateur pédagogique avec exécution en ligne de commande et tableau de bord web;
 - **Panic at The Station !**, un jeu web autonome qui réutilise le détecteur DFS et la récupération du simulateur.
 
 Le projet utilise Python 3.11 ou plus récent et la bibliothèque standard. Aucun paquet supplémentaire n’est requis pour exécuter les applications.
@@ -23,11 +23,7 @@ Le tableau de bord du simulateur se lance séparément :
 python -m src.deadlock_simulator.web_gui
 ```
 
-Il s’ouvre sur `http://127.0.0.1:8765`. L’interface Tkinter est disponible avec :
-
-```powershell
-python -m src.deadlock_simulator.gui
-```
+Il s’ouvre sur `http://127.0.0.1:8765`.
 
 ## Lancer Panic at The Station !
 

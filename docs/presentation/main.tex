@@ -1,14 +1,418 @@
-% Squelette de la présentation Beamer de démonstration.
-\documentclass{beamer}
-\usepackage[french]{babel}
-\title{Détecteur et simulateur d'interblocages}
-\author{Binôme à compléter}
-\date{\today}
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Le fichier beamerthemeCipher.sty doit etre dans le projet Overleaf.
+\usetheme{Cipher}
+\usetikzlibrary{positioning}
+
+\renewcommand{\docmodule}{Systemes d'exploitation}
+\renewcommand{\docyear}{2026/2027}
+\renewcommand{\doccycle}{4eme Annee Ingenieur}
+
+\renewcommand{\CipherStudentOneName}{Moualek Mehdi Racim}
+\renewcommand{\CipherStudentTwoName}{Ouhassine Louai}
+\renewcommand{\CipherLogoLeft}{LOGO_USTO.pdf}
+\renewcommand{\CipherLogoRight}{LOGO_FMI.pdf}
+
 \begin{document}
-\begin{frame}\titlepage\end{frame}
-\begin{frame}{Problème et objectifs}\end{frame}
-\begin{frame}{Architecture concurrente}\end{frame}
-\begin{frame}{Détection et récupération}\end{frame}
-\begin{frame}{Démonstration et résultats}\end{frame}
-\begin{frame}{Conclusion et limites}\end{frame}
+
+% PAGE DE GARDE
+\begin{frame}[plain]
+\input{Title_slide_3}
+\end{frame}
+
+% RAPPEL DE COURS — AVANT LA PRESENTATION DU PROJET
+\begin{frame}{Rappel de cours : l'interblocage}
+\small
+\begin{infobox}[title=Definition]
+Un interblocage est une situation dans laquelle plusieurs processus
+restent bloques parce que chacun attend une ressource detenue par un autre.
+\end{infobox}
+
+\vspace{0.15cm}
+Les quatre conditions de Coffman doivent etre reunies :
+\begin{itemize}
+    \item \textbf{Exclusion mutuelle} : une ressource ne peut etre utilisee
+          que par un processus a la fois.
+    \item \textbf{Possession et attente} : un processus garde ses ressources
+          tout en en demandant d'autres.
+    \item \textbf{Absence de preemption} : une ressource n'est pas retiree
+          de force au processus qui la detient.
+    \item \textbf{Attente circulaire} : les processus forment une chaine
+          d'attente qui revient au premier.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Rappel de cours : traitement des interblocages}
+\small
+\begin{itemize}
+    \item \textbf{Prevention} : empecher l'une des conditions necessaires,
+          par exemple en imposant un ordre total aux ressources.
+    \item \textbf{Evitement} : accorder une demande seulement si le systeme
+          reste dans un etat sur ; l'algorithme du banquier en est un exemple.
+    \item \textbf{Detection} : rechercher un cycle dans le graphe d'attente.
+          Pour une instance unique par ressource, un cycle indique un
+          interblocage.
+    \item \textbf{Recuperation} : choisir un processus victime et liberer
+          ses ressources pour debloquer les autres.
+    \item \textbf{Instances multiples} : un cycle seul ne suffit pas ;
+          il faut verifier si les processus peuvent terminer avec les
+          instances disponibles.
+\end{itemize}
+
+\vspace{0.15cm}
+\begin{goldbox}[title=Ces notions dans le projet]
+Le simulateur met en pratique la prevention, la detection et la recuperation.
+\end{goldbox}
+\end{frame}
+
+% 1. PROBLEMATIQUE ET OBJECTIFS
+\begin{frame}{Problematique et objectifs}
+\begin{infobox}[title=Problematique]
+Un interblocage survient lorsque plusieurs processus attendent des
+ressources detenues les uns par les autres. Aucun ne peut alors
+poursuivre son execution.
+\end{infobox}
+
+\begin{itemize}
+    \item Simuler des processus qui demandent et liberent des ressources.
+    \item Detecter les situations d'interblocage.
+    \item Recuperer le systeme en interrompant un processus victime.
+    \item Illustrer les concepts avec un simulateur et un jeu web.
+\end{itemize}
+\end{frame}
+
+% 2. MODELE
+\begin{frame}{Modele d'interblocage}
+Le simulateur gere des processus concurrents et des ressources partagees,
+avec des ressources a instance unique ou a instances multiples.
+
+\vspace{0.25cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{neonbox}[title=Exemple]
+\centering
+$P_1$ detient $R_1$ et attend $R_2$\\[0.15cm]
+$P_2$ detient $R_2$ et attend $R_1$
+\end{neonbox}
+
+\column{0.48\textwidth}
+\begin{goldbox}[title=Cycle d'attente]
+\centering
+$P_1 \rightarrow P_2 \rightarrow P_1$
+\end{goldbox}
+
+Chaque processus attend une ressource detenue par l'autre.
+\end{columns}
+\end{frame}
+
+% 3. RESSOURCES A INSTANCE UNIQUE OU MULTIPLE
+\begin{frame}{Ressources mono-instance et multi-instance}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.3cm} p{4.2cm} p{4.0cm}}
+\toprule
+\textbf{Modele} & \textbf{Interpretation} & \textbf{Detection utilisee} \\
+\midrule
+Mono-instance
+& Une seule unite par type. Un cycle d'attente indique un interblocage.
+& Recherche de cycle par DFS. \\[0.2cm]
+Multi-instance
+& Plusieurs unites par type. Un cycle seul ne suffit pas toujours.
+& Reduction des allocations et demandes pour verifier si les processus
+peuvent terminer. \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.12cm}
+\begin{goldbox}[title=Pourquoi cette distinction ?]
+Un processus peut terminer et liberer une instance, ce qui debloque les
+autres : en multi-instance, un cycle peut etre apparent.
+\end{goldbox}
+\end{frame}
+
+% EXEMPLE DU SCENARIO MULTI-INSTANCE
+\begin{frame}{Exemple : cycle apparent puis interblocage reel}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{neonbox}[title=Phase 1 : cycle apparent]
+Capacite : 2 instances de $R_1$ et 2 de $R_2$.\\[0.08cm]
+$P_1$ detient $R_1$ et attend $R_2$ ; $P_2$ detient $R_2$ et attend
+$R_1$. Le cycle apparait, mais $P_3$ et $P_4$ peuvent finir et liberer
+les autres instances.\\[0.08cm]
+\textbf{Resultat :} aucun interblocage signale.
+\end{neonbox}
+
+\column{0.48\textwidth}
+\begin{goldbox}[title=Phase 2 : interblocage reel]
+$P_5$ detient les deux instances de $R_1$ et attend $R_2$ ; $P_6$
+detient les deux instances de $R_2$ et attend $R_1$. Aucune instance
+n'est disponible pour debloquer la situation.\\[0.08cm]
+\textbf{Resultat :} interblocage detecte, puis recuperation par choix
+d'une victime.
+\end{goldbox}
+\end{columns}
+\end{frame}
+
+% 4. ARCHITECTURE
+\begin{frame}{Architecture du simulateur}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.55cm,
+  box/.style={draw=cryptomid, rounded corners, thick, fill=lightgray,
+              minimum height=0.8cm, text width=2.15cm, align=center},
+  arrow/.style={-{Stealth}, thick, draw=cryptomid}
+]
+\node[box] (proc) {Processus simulés (threads Python)};
+\node[box, right=of proc] (manager) {Gestionnaire\\de ressources};
+\node[box, right=of manager] (graph) {Graphe\\d'attente};
+\node[box, right=of graph] (dfs) {Detecteur\\DFS};
+\node[box, below=of dfs] (recover) {Recuperation et\\liberation};
+\draw[arrow] (proc) -- (manager);
+\draw[arrow] (manager) -- (graph);
+\draw[arrow] (graph) -- (dfs);
+\draw[arrow] (dfs) -- node[right, font=\small] {cycle detecte} (recover);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+    \item Les demandes en attente sont gerees dans des files FIFO.
+    \item Un verrou protege l'etat partage entre workers et detecteur.
+    \item Interfaces disponibles : ligne de commande et tableau de bord web.
+\end{itemize}
+\end{frame}
+
+% 5. DETECTION ET RECUPERATION
+\begin{frame}{Detection et recuperation}
+\begin{enumerate}
+    \item Construire le graphe d'attente depuis les allocations et demandes.
+    \item Parcourir le graphe avec un algorithme DFS.
+    \item Si un cycle est trouve, selectionner un processus victime.
+    \item Interrompre son attente et liberer ses ressources.
+\end{enumerate}
+
+\vspace{0.2cm}
+\begin{goldbox}[title=Ressources a instances multiples]
+Un simple cycle peut etre un faux positif. Le simulateur reduit les
+allocations et les demandes pour verifier si un interblocage existe.
+\end{goldbox}
+\end{frame}
+
+% CHOIX DE LA STRATEGIE DE RECUPERATION
+\begin{frame}{Pourquoi cette strategie de recuperation ?}
+\small
+\begin{infobox}[title=Politique implementee]
+Le systeme interrompt une seule victime : parmi les processus bloques,
+il choisit celui qui detient le moins d'instances de ressources, puis
+verifie la liberation de ses ressources.
+\end{infobox}
+
+\begin{itemize}
+    \item \textbf{Interrompre tous les processus bloques} : simple et rapide,
+          mais entraine davantage de travail perdu.
+    \item \textbf{Preemption avec retour arriere} : peut eviter d'arreter
+          definitivement un processus, mais demande des points de sauvegarde.
+    \item \textbf{Choix du projet} : regle simple et deterministe, fondee
+          sur les allocations disponibles.
+\end{itemize}
+
+\begin{goldbox}[title=Limite]
+Cette heuristique ne considere ni la progression ni la priorite des processus.
+Les autres approches sont presentees comme comparaison theorique ; elles
+ne sont pas implementees ni mesurees dans le projet.
+\end{goldbox}
+\end{frame}
+
+% 6. COMPARAISON DES STRATEGIES
+\begin{frame}{Comparaison des strategies}
+\small
+\begin{tabular}{p{2.5cm} p{3.7cm} p{3.7cm}}
+\toprule
+\textbf{Strategie} & \textbf{Principe} & \textbf{Point a retenir} \\
+\midrule
+Detection DFS
+& Cherche un cycle dans le graphe d'attente.
+& Detecte un interblocage apres son apparition. \\[0.2cm]
+Ordre total
+& Impose un ordre fixe pour demander les ressources.
+& Evite les cycles, mais contraint l'ordre des demandes. \\[0.2cm]
+Algorithme du banquier
+& Accorde une demande seulement si l'etat reste sur.
+& Necessite de connaitre les besoins maximaux. \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.25cm}
+\begin{infobox}[title=Dans le projet]
+L’ordre total illustre la prévention ; l’algorithme du banquier illustre l’évitement. Le banquier est proposé sous forme de démonstration pédagogique.
+\end{infobox}
+\end{frame}
+
+% 7. SIMULATEUR DEADLOCK
+\begin{frame}{Deadlock Simulator}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+Le simulateur permet d'observer les demandes de ressources et le
+comportement des processus pendant l'execution.
+\begin{itemize}
+    \item Scenarios : etat sur, interblocage, philosophes, prevention,
+          erreurs et ressources multi-instance.
+    \item Visualisation des allocations, attentes et cycles detectes.
+    \item Recuperation par choix d'une victime et liberation de ses ressources.
+    \item Interfaces : CLI et tableau de bord web.
+\end{itemize}
+
+\column{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.7cm,keepaspectratio]{deadlock_simulator.png}
+\end{columns}
+\end{frame}
+
+% 8. JEU PEDAGOGIQUE
+\begin{frame}{Panic at The Station !}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+Le jeu web reutilise le detecteur DFS et la recuperation du simulateur.
+\begin{itemize}
+    \item Quatre missions : oxygene, reacteur, amarrage et incendie.
+    \item Les equipes demandent des ressources pour leurs interventions.
+    \item Le joueur autorise, annule ou libere des demandes.
+    \item En cas de cycle, il choisit une equipe a reinitialiser.
+\end{itemize}
+
+\column{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=3.7cm,keepaspectratio]{panic_at_the_station.png}
+\end{columns}
+\end{frame}
+
+% 9. DEMONSTRATION CONCRETE
+\begin{frame}{Demonstration concrete : scenario deadlock}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{neonbox}[title=1. Allocation]
+\centering
+$P_1$ detient $R_1$\\
+$P_2$ detient $R_2$
+\end{neonbox}
+
+\column{0.32\textwidth}
+\begin{goldbox}[title=2. Interblocage]
+\centering
+$P_1$ demande $R_2$\\
+$P_2$ demande $R_1$\\[0.1cm]
+$P_1 \rightarrow P_2 \rightarrow P_1$
+\end{goldbox}
+
+\column{0.32\textwidth}
+\begin{neonbox}[title=3. Recuperation]
+La selection automatique designe $P_2$ comme victime. Son attente est
+interrompue et ses ressources sont liberees ; $P_1$ peut alors continuer.
+\end{neonbox}
+\end{columns}
+
+\vspace{0.3cm}
+\begin{center}
+\texttt{python -m src.deadlock\_simulator --scenario deadlock}
+\end{center}
+\vspace{-0.15cm}
+\begin{center}\scriptsize
+A montrer a l'oral : lancer le scenario, reperer le cycle DFS, observer
+la selection automatique de $P_2$ comme victime et verifier que $P_1$ reprend.
+\end{center}
+\end{frame}
+
+% 10. RESULTATS DU DETECTEUR
+\begin{frame}{Performance du detecteur DFS}
+\small
+\begin{columns}[T]
+\column{0.58\textwidth}
+\centering
+\includegraphics[width=\linewidth]{performance_dfs.png}
+
+\column{0.38\textwidth}
+\begin{itemize}
+    \item Comparaison de simulations avec 2 a 20 processus.
+    \item Courbe bleue : latence de detection DFS (axe gauche, ms).
+    \item Courbe rouge : duree totale de simulation (axe droit, s).
+    \item La detection reste de l'ordre de quelques centiemes de ms ;
+          la duree totale augmente avec le nombre de processus.
+\end{itemize}
+\vspace{0.075cm}
+{\small Les temps dependent de la machine et de sa charge.}
+\end{columns}
+\end{frame}
+
+% 11. COMPARAISON DETAILLEE DES MESURES
+\begin{frame}{Comparaison des temps selon la taille}
+\small
+Experience distincte : graphes en chaine de 10 a 500 noeuds ; le scenario
+cyclique ajoute un cycle. Chaque taille et scenario est mesure 10 fois.
+
+\vspace{0.2cm}
+\centering
+\begin{tabular}{r r r r}
+\toprule
+\textbf{Noeuds} & \textbf{Sans cycle (ms)} &
+\textbf{Avec cycle (ms)} & \textbf{Cycles trouves (sans/avec)} \\
+\midrule
+10  & 0,005 & 0,003 & 0 / 1 \\
+50  & 0,016 & 0,013 & 0 / 1 \\
+100 & 0,033 & 0,027 & 0 / 1 \\
+250 & 0,084 & 0,075 & 0 / 1 \\
+500 & 0,206 & 0,161 & 0 / 1 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.25cm}
+\begin{goldbox}[title=Observation]
+Le temps de detection augmente avec la taille du graphe dans ces essais.
+Le detecteur a trouve le nombre de cycles attendu dans les deux scenarios.
+\end{goldbox}
+\end{frame}
+
+% 12. VALIDATION
+\begin{frame}{Validation de la detection}
+\small
+Le benchmark teste deux types de graphes, cinq tailles et dix repetitions
+pour chaque configuration.
+
+\begin{itemize}
+    \item \textbf{Chaine sans cycle} : 0 cycle detecte, comme attendu.
+    \item \textbf{Chaine avec un cycle} : 1 cycle detecte, comme attendu.
+    \item Au total : 100 executions du detecteur, sans resultat inattendu.
+\end{itemize}
+
+\begin{goldbox}[title=Interpretation]
+Ces mesures valident le resultat de detection pour les graphes testes.
+Elles ne suffisent pas a garantir le comportement pour tous les graphes
+possibles.
+\end{goldbox}
+\end{frame}
+
+% 13. CONCLUSION
+\begin{frame}{Conclusion et perspectives}
+\begin{itemize}
+    \item Le projet simule la gestion concurrente de ressources.
+    \item Le DFS detecte les cycles et declenche une recuperation.
+    \item Le jeu transforme ces mecanismes en situations interactives.
+\end{itemize}
+
+\begin{goldbox}[title=Perspectives]
+Repeter les mesures sur davantage de tailles de graphes et comparer
+les strategies de prevention et de recuperation.
+\end{goldbox}
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\vfill
+{\Huge Merci pour votre attention !}\\[0.35cm]
+{\Large Des questions ?}
+\vfill
+\end{frame}
+
 \end{document}

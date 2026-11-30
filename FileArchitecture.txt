@@ -8,7 +8,7 @@ AOSProject2/
 |   |-- deadlock_simulator/
 |   |   |-- __main__.py                # python -m src.deadlock_simulator
 |   |   |-- cli.py                     # CLI et sélection des scénarios
-|   |   |-- gui.py                     # Interface Tkinter
+|   |   |-- gui.py                     # Interface graphique secondaire
 |   |   |-- web_gui.py                 # Tableau de bord web du simulateur
 |   |   |-- logging_config.py          # Configuration des journaux
 |   |   |-- domain/models.py           # Processus, ressources, états et exceptions
